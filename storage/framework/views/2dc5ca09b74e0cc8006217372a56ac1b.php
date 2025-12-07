@@ -59,15 +59,7 @@
                     </div>
 
                     <hr>
-                    <p><strong>File CV:</strong> 
-                        <?php if($nhanVien->cv_path): ?>
-                            <a href="<?php echo e(asset('storage/' . $nhanVien->cv_path)); ?>" target="_blank" class="text-decoration-none">
-                                <i class="fas fa-file-pdf text-danger"></i> Xem CV
-                            </a>
-                        <?php else: ?>
-                            <span class="text-muted">Chưa có</span>
-                        <?php endif; ?>
-                    </p>
+                 
                 </div>
             </div>
         </div>

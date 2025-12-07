@@ -392,44 +392,6 @@ endif;
 unset($__errorArgs, $__bag); ?>
                                 </div>
 
-                                <!-- Ảnh đại diện -->
-                                <div class="form-group">
-                                    <label for="anh_dai_dien">Ảnh đại diện</label>
-                                    <div class="custom-file">
-                                        <input type="file" class="custom-file-input <?php $__errorArgs = ['anh_dai_dien'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" 
-                                               id="anh_dai_dien" name="anh_dai_dien" onchange="previewImage(this)">
-                                        <label class="custom-file-label" for="anh_dai_dien">Chọn ảnh...</label>
-                                        <?php $__errorArgs = ['anh_dai_dien'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                                            <div class="invalid-feedback"><?php echo e($message); ?></div>
-                                        <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                                    </div>
-                                    <?php if($nhanVien->anh_dai_dien): ?>
-                                        <div class="mt-2">
-                                            <img src="<?php echo e(asset('storage/' . $nhanVien->anh_dai_dien)); ?>" 
-                                                 alt="Ảnh đại diện" class="img-thumbnail img-preview">
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="mt-2">
-                                            <img src="https://ui-avatars.com/api/?name=<?php echo e(urlencode($nhanVien->ho_ten)); ?>&size=200" 
-                                                 alt="Ảnh đại diện" class="img-thumbnail img-preview">
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-
                                 <!-- Ghi chú -->
                                 <div class="form-group">
                                     <label for="ghi_chu">Ghi chú</label>
@@ -476,28 +438,6 @@ unset($__errorArgs, $__bag); ?>
 
 <?php $__env->startPush('scripts'); ?>
 <script>
-    // Hiển thị tên file khi chọn file ảnh
-    document.querySelector('.custom-file-input').addEventListener('change', function(e) {
-        var fileName = document.getElementById("anh_dai_dien").files[0]?.name || "Chọn ảnh...";
-        var nextSibling = e.target.nextElementSibling;
-        nextSibling.innerText = fileName;
-    });
-
-    // Xem trước ảnh khi chọn
-    function previewImage(input) {
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            
-            reader.onload = function(e) {
-                var preview = document.querySelector('.img-preview');
-                if (preview) {
-                    preview.src = e.target.result;
-                }
-            }
-            
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
 
     // Xử lý hiển thị lỗi khi có lỗi từ server
     <?php if($errors->any()): ?>

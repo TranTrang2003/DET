@@ -19,21 +19,6 @@
     <!-- Thống kê -->
     <div class="row mb-4">
         <div class="col-md-4">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title">Tổng Nhân Viên</h6>
-                            <h2 class="mb-0">{{ $tongNhanVien }}</h2>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-users fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
             <div class="card bg-success text-white">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -48,21 +33,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-danger text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title">Đã Nghỉ Việc</h6>
-                            <h2 class="mb-0">{{ $nghiViec }}</h2>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-user-times fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        
     </div>
 
     <!-- Bộ lọc và Tìm kiếm -->
@@ -79,14 +50,7 @@
                                placeholder="Mã nhân viên hoặc Họ tên" 
                                value="{{ request('search') }}">
                     </div>
-                    <div class="col-md-3">
-                        <label for="trang_thai" class="form-label">Trạng thái</label>
-                        <select class="form-select" id="trang_thai" name="trang_thai">
-                            <option value="">Tất cả</option>
-                            <option value="dang_lam_viec" {{ request('trang_thai') == 'dang_lam_viec' ? 'selected' : '' }}>Đang làm việc</option>
-                            <option value="da_nghi_viec" {{ request('trang_thai') == 'da_nghi_viec' ? 'selected' : '' }}>Đã nghỉ việc</option>
-                        </select>
-                    </div>
+                  
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary me-2">
                             <i class="fas fa-search"></i> Tìm kiếm
@@ -133,8 +97,6 @@
                                     <td>
                                         @if($nhanVien->trang_thai == 'dang_lam_viec')
                                             <span class="badge bg-success">Đang làm việc</span>
-                                        @else
-                                            <span class="badge bg-secondary">Nghỉ việc</span>
                                         @endif
                                     </td>
                             

@@ -303,22 +303,7 @@
                     </h3>
                     
                     <div class="row">
-                        <!-- <div class="col-md-6 mb-3">
-                            <label for="trinh_do" class="form-label">Trình độ <span class="text-danger">*</span></label>
-                            <select class="form-select @error('trinh_do') is-invalid @enderror" 
-                                    id="trinh_do" name="trinh_do" required>
-                                <option value="">Chọn trình độ</option>
-                                <option value="Trung học cơ sở" {{ old('trinh_do') == 'Trung học cơ sở' ? 'selected' : '' }}>Trung học cơ sở</option>
-                                <option value="Trung học phổ thông" {{ old('trinh_do') == 'Trung học phổ thông' ? 'selected' : '' }}>Trung học phổ thông</option>
-                                <option value="Trung cấp" {{ old('trinh_do') == 'Trung cấp' ? 'selected' : '' }}>Trung cấp</option>
-                                <option value="Cao đẳng" {{ old('trinh_do') == 'Cao đẳng' ? 'selected' : '' }}>Cao đẳng</option>
-                                <option value="Đại học" {{ old('trinh_do') == 'Đại học' ? 'selected' : '' }}>Đại học</option>
-                                <option value="Sau đại học" {{ old('trinh_do') == 'Sau đại học' ? 'selected' : '' }}>Sau đại học</option>
-                            </select>
-                            @error('trinh_do')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div> -->
+            
                         
                         <div class="col-md-6 mb-3">
                         <label for="vi_tri_ung_tuyen" class="form-label">Vị trí ứng tuyển <span class="text-danger">*</span></label>
@@ -352,14 +337,15 @@
                             @enderror
                         </div>
                     </div>
-                    
+                                        
                     <div class="mb-3">
-                        <label for="ghi_chu" class="form-label">Ghi chú thêm</label>
-                        <textarea class="form-control @error('ghi_chu') is-invalid @enderror" 
-                                  id="ghi_chu" name="ghi_chu" rows="3">{{ old('ghi_chu') }}</textarea>
-                        @error('ghi_chu')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label for="thoi_gian_ung_tuyen" class="form-label">Thời gian ứng tuyển</label>
+                        <input type="text" 
+                            class="form-control" 
+                            id="thoi_gian_ung_tuyen" 
+                            name="thoi_gian_ung_tuyen" 
+                            value="{{ now()->format('d/m/Y H:i:s') }}"
+                            readonly>
                     </div>
                 </div>
                 

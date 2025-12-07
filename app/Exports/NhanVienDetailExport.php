@@ -44,15 +44,25 @@ class NhanVienDetailExport implements WithTitle, FromCollection, WithEvents, Wit
 
     public function array(): array
     {
-        $nv = $this->nhanVien;
+        $nv = $this->nhanVien->load(['phongBan','chucVu','hopDongs']);
 
-        return [
+        // Avatar URL (ưu tiên URL tuyệt đối, nếu không dùng storage path)
+        $avatar = $nv->anh_dai_dien;
+        $avatarUrl = $avatar
+            ? (preg_match('/^https?:\/\//i', $avatar) ? $avatar : asset('storage/'.$avatar))
+            : '';
+
+        // CV URL + tên file
+        $cvUrl = $nv->cv_path ? asset('storage/'.$nv->cv_path) : '';
+        $cvName = $nv->cv_path ? basename($nv->cv_path) : '';
+
+        $rows = [
             ['THÔNG TIN CHI TIẾT NHÂN VIÊN'],
             [],
             ['Mã nhân viên', $nv->ma_nhan_vien],
             ['Họ tên', $nv->ho_ten],
             ['Ngày sinh', $nv->ngay_sinh ? \Carbon\Carbon::parse($nv->ngay_sinh)->format('d/m/Y') : ''],
-            ['Giới tính', ucfirst($nv->gioi_tinh)],
+            ['Giới tính', $nv->gioi_tinh ? ucfirst($nv->gioi_tinh) : ''],
             ['Số điện thoại', $nv->sdt],
             ['Email', $nv->email],
             ['CCCD', $nv->cccd],
@@ -63,7 +73,33 @@ class NhanVienDetailExport implements WithTitle, FromCollection, WithEvents, Wit
             ['Kinh nghiệm', $nv->kinh_nghiem],
             ['Ghi chú', $nv->ghi_chu],
             ['Trạng thái', $nv->trang_thai == 'dang_lam_viec' ? 'Đang làm việc' : 'Đã nghỉ việc'],
+            ['Avatar', $avatarUrl],
+            ['CV', $cvUrl ?: ''],
+            ['Tên file CV', $cvName],
         ];
+
+        // Bảng Hợp đồng
+        $rows[] = [];
+        $rows[] = ['DANH SÁCH HỢP ĐỒNG'];
+        $rows[] = ['#','Số HĐ','Loại HĐ','Ngày bắt đầu','Ngày kết thúc','Mức lương','Trạng thái'];
+
+        if ($nv->hopDongs && $nv->hopDongs->count()) {
+            foreach ($nv->hopDongs as $i => $hd) {
+                $rows[] = [
+                    $i + 1,
+                    $hd->so_hop_dong,
+                    $hd->ten_loai_hop_dong,
+                    $hd->ngay_bat_dau ? Carbon::parse($hd->ngay_bat_dau)->format('d/m/Y') : '',
+                    $hd->ngay_ket_thuc ? Carbon::parse($hd->ngay_ket_thuc)->format('d/m/Y') : 'Không xác định',
+                    $hd->muc_luong,
+                    $hd->ten_trang_thai ?? $hd->trang_thai,
+                ];
+            }
+        } else {
+            $rows[] = ['','Chưa có hợp đồng','','','','',''];
+        }
+
+        return $rows;
     }
 
     public function registerEvents(): array
@@ -71,18 +107,25 @@ class NhanVienDetailExport implements WithTitle, FromCollection, WithEvents, Wit
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet;
-                $sheet->mergeCells('A1:B1');
+                $data = $this->array();
+                $lastRow = count($data) + 1; // +1 vì bắt đầu từ dòng 1
+                $maxCols = 0;
+                foreach ($data as $row) { $maxCols = max($maxCols, count($row)); }
+                $colLetter = Coordinate::stringFromColumnIndex(max(2, $maxCols));
+
+                // Merge title theo số cột
+                $sheet->mergeCells("A1:{$colLetter}1");
                 $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 $sheet->getStyle('A1')->getFont()->setBold(true);
                 $sheet->getStyle('A1')->getFont()->setSize(14);
                 
                 // Auto size columns
-                foreach(range('A', 'B') as $col) {
+                foreach(range('A', $colLetter) as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
 
                 // Style header
-                $sheet->getStyle('A1:B1')->applyFromArray([
+                $sheet->getStyle("A1:{$colLetter}1")->applyFromArray([
                     'font' => [
                         'bold' => true,
                         'color' => ['rgb' => 'FFFFFF'],
@@ -93,9 +136,8 @@ class NhanVienDetailExport implements WithTitle, FromCollection, WithEvents, Wit
                     ],
                 ]);
 
-                // Style data rows
-                $lastRow = count($this->array()) + 1;
-                $sheet->getStyle("A3:B{$lastRow}")->applyFromArray([
+                // Style all data area
+                $sheet->getStyle("A3:{$colLetter}{$lastRow}")->applyFromArray([
                     'borders' => [
                         'allBorders' => [
                             'borderStyle' => Border::BORDER_THIN,
@@ -103,6 +145,18 @@ class NhanVienDetailExport implements WithTitle, FromCollection, WithEvents, Wit
                         ],
                     ],
                 ]);
+
+                // Format currency column if exists (Mức lương cột F = index 6)
+                // Tìm hàng tiêu đề hợp đồng và format cột mức lương bên dưới
+                foreach ($data as $i => $row) {
+                    if (isset($row[0]) && $row[0] === '#') {
+                        $start = $i + 2; // Excel row index (array index + 1) + 1 tiếp theo
+                        $sheet->getStyle("F{$start}:F{$lastRow}")
+                            ->getNumberFormat()
+                            ->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+                        break;
+                    }
+                }
             },
         ];
     }

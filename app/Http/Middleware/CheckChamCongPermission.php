@@ -20,13 +20,13 @@ class CheckChamCongPermission
 
         switch ($action) {
             case 'update':
-                if ($chamCong->trang_thai !== 'draft' && $chamCong->trang_thai !== 'yeu_cau_sua') {
+                if ($chamCong->trang_thai !== 'nhap') {
                     return response()->json(['message' => 'Không được phép chỉnh sửa bản chấm công này'], 403);
                 }
                 break;
                 
             case 'submit':
-                if ($chamCong->trang_thai !== 'draft') {
+                if ($chamCong->trang_thai !== 'nhap') {
                     return response()->json(['message' => 'Chỉ được gửi duyệt khi ở trạng thái nháp'], 403);
                 }
                 break;

@@ -146,7 +146,7 @@
                         <th>Loại HĐ</th>
                         <th>Ngày bắt đầu</th>
                         <th>Ngày kết thúc</th>
-                        <th>Mức lương</th>
+                        <th>Lương (VND)</th>
                         <th>Trạng thái</th>
                         <th>Thao tác</th>
                     </tr>
@@ -165,7 +165,7 @@
                         <td><?php echo e($hopDong->ten_loai_hop_dong); ?></td>
                         <td><?php echo e(\Carbon\Carbon::parse($hopDong->ngay_bat_dau)->format('d/m/Y')); ?></td>
                         <td><?php echo e($hopDong->ngay_ket_thuc ? \Carbon\Carbon::parse($hopDong->ngay_ket_thuc)->format('d/m/Y') : 'Không xác định'); ?></td>
-                        <td class="text-end"><?php echo e(number_format($hopDong->muc_luong)); ?> đ</td>
+                        <td class="text-end"><?php echo e(number_format($hopDong->muc_luong)); ?></td>
                         <td>
                             <?php if($hopDong->trang_thai == 'dang_hieu_luc'): ?>
                                 <span class="badge bg-success"><?php echo e($hopDong->ten_trang_thai); ?></span>
@@ -204,13 +204,12 @@
                 </tbody>
             </table>
         </div>
-
+        
+        <!-- Phân trang -->
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <div class="text-muted">
-                Hiển thị <?php echo e($hopDongs->firstItem() ?? 0); ?> đến <?php echo e($hopDongs->lastItem() ?? 0); ?> trong số <?php echo e($hopDongs->total()); ?> bản ghi
-            </div>
+            <small class="text-muted">Hiển thị <?php echo e($hopDongs->firstItem() ?? 0); ?>–<?php echo e($hopDongs->lastItem() ?? 0); ?> / <?php echo e($hopDongs->total()); ?></small>
             <div>
-                <?php echo e($hopDongs->withQueryString()->links()); ?>
+                <?php echo e($hopDongs->onEachSide(1)->withQueryString()->links('pagination::bootstrap-5')); ?>
 
             </div>
         </div>
@@ -225,74 +224,10 @@
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('styles'); ?>
-<style>
-    .badge {
-        font-size: 0.85em;
-        padding: 0.4em 0.6em;
-    }
-    .btn-group .btn {
-        margin: 0 2px;
-    }
-    .card.hover-shadow {
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .card.hover-shadow:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-    }
-</style>
+<link rel="stylesheet" href="<?php echo e(asset('css/hop-dong.css')); ?>">
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startPush('scripts'); ?>
-<script>
-$(document).ready(function() {
-    // Xử lý xóa
-// Xử lý xóa
-$('.btn-delete').click(function(e) {
-    e.preventDefault();
-    var url = $(this).data('url');
-    
-    if (confirm('Bạn có chắc chắn muốn xóa hợp đồng này?')) {
-        var row = $(this).closest('tr');
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: {
-                _method: 'DELETE',
-                _token: '<?php echo e(csrf_token()); ?>'
-            },
-            success: function(response) {
-                if (response.success) {
-                    row.fadeOut(400, function() {
-                        $(this).remove();
-                        // Cập nhật lại số thứ tự
-                        $('tbody tr').each(function(index) {
-                            $(this).find('td:first').text(index + 1);
-                        });
-                    });
-                } else {
-                    alert('Có lỗi xảy ra khi xóa hợp đồng');
-                }
-            }
-        });
-    }
-});
-
-    // Xuất Excel
-    // $('#btn-export').click(function() {
-    //     var form = $('#filter-form');
-    //     form.attr('action', "<?php echo e(route('admin.hop-dong.export')); ?>");
-    //     form.append('<input type="hidden" name="_token" value="<?php echo e(csrf_token()); ?>">');
-    //     form.submit();
-    //     form.attr('action', "<?php echo e(route('admin.hop-dong.index')); ?>");
-    //     form.find('input[name="_token"]').remove();
-    // });
-
-    // // Tự động submit khi thay đổi bộ lọc
-    // $('#loai_hop_dong, #trang_thai').change(function() {
-    //     $('#filter-form').submit();
-    // });
-});
-</script>
+<script src="<?php echo e(asset('js/hop-dong-index.js')); ?>?v=<?php echo e(time()); ?>"></script>
 <?php $__env->stopPush(); ?>
 <?php echo $__env->make('layouts.admin', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\xampp\htdocs\DET\resources\views/admin/hop-dong/index.blade.php ENDPATH**/ ?>

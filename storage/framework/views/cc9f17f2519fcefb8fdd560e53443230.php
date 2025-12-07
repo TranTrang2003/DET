@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Thư mời phỏng vấn</title>
+    <title>Thư mời phỏng vấn của Công ty Cổ Phần Dệt</title>
     <style>
         body { font-family: DejaVu Sans, Arial, sans-serif; background: #f6f9fc; margin: 0; padding: 40px; }
         .mail-container { background: #fff; padding: 30px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
@@ -16,8 +16,8 @@
 <body>
     <div class="mail-container">
         <div class="header">
-            <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Logo Công ty">
-            <h2>Thư mời phỏng vấn</h2>
+            <!-- <img src="<?php echo e(asset('images/kim.png')); ?>" alt="Logo Công ty" style="max-width: 200px;"> -->
+            <h2>Thư mời phỏng vấn của Công ty Cổ Phần Dệt</h2>
         </div>
 
         <div class="content">

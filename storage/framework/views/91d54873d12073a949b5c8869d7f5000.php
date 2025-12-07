@@ -297,10 +297,11 @@ unset($__errorArgs, $__bag); ?>
                     </div>
 
                     <!-- Ngày ứng tuyển -->
-                    <div class="mb-3">
-                        <label class="form-label">Ngày ứng tuyển</label>
-                        <input type="date" 
-                            class="form-control <?php $__errorArgs = ['ngay_ung_tuyen'];
+                 <div class="mb-3">
+                    <label class="form-label">Ngày giờ ứng tuyển</label>
+                    <input type="datetime-local" 
+                        step="1" 
+                        class="form-control <?php $__errorArgs = ['ngay_ung_tuyen'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -308,18 +309,20 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" 
-                            name="ngay_ung_tuyen" 
-                            value="<?php echo e(old('ngay_ung_tuyen', date('Y-m-d'))); ?>">
-                        <?php $__errorArgs = ['ngay_ung_tuyen'];
+                        name="ngay_ung_tuyen" 
+                        value="<?php echo e(old('ngay_ung_tuyen', date('Y-m-d\TH:i:s'))); ?>">
+                    <?php $__errorArgs = ['ngay_ung_tuyen'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?><div class="invalid-feedback"><?php echo e($message); ?></div><?php unset($message);
+$message = $__bag->first($__errorArgs[0]); ?>
+                        <div class="invalid-feedback"><?php echo e($message); ?></div>
+                    <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-                        <div class="form-text small">Mặc định là hôm nay nếu không chọn.</div>
-                    </div>
+                    <div class="form-text small">Mặc định là thời gian hiện tại nếu không chọn.</div>
+                </div>
                     <!-- Trạng thái -->
                     <div class="mb-3">
                         <label class="form-label">Trạng thái</label>

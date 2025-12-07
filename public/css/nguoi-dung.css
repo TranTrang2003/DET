@@ -1,0 +1,40 @@
+.table td:first-child, 
+.table th:first-child {
+        text-align: center;
+        vertical-align: middle;
+        width: 50px;
+    }
+.form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        cursor: pointer;
+    }
+.btn-loading:after {
+        content: "";
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        border-top-color: transparent;
+        margin-left: 0.5em;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+.card-header {
+        font-weight: 600;
+    }
+.table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+.table td, .table th {
+        vertical-align: middle;
+    }
+.badge {
+        font-weight: 500;
+        padding: 0.4em 0.65em;
+    }

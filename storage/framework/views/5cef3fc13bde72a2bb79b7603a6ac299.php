@@ -162,9 +162,10 @@
                    
                     <li class="nav-item">
                         <a href="<?php echo e(route('nhanvien.chamcong.index')); ?>" class="nav-link">
-                            <i class="far fa-calendar-alt"></i> Chấm công - lương
+                            <i class="far fa-calendar-alt"></i> Chấm công
                         </a>
                     </li>
+                    
                        
                 </ul>
             </div>
@@ -212,96 +213,11 @@
                 </div>
             </nav>
 
-            <!-- Page Content -->
-            <div class="content-wrapper">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="mb-0">Tổng quan</h4>
-                    <div class="text-muted small">
-                        <i class="far fa-calendar-alt me-1"></i>
-                        <span id="current-date"><?php echo e(now()->format('d/m/Y')); ?></span>
-                    </div>
-                </div>
 
-                <!-- Thông tin cá nhân -->
-                <div class="card" id="thong-tin">
-                    <div class="card-header">
-                        <span><i class="fas fa-user me-2"></i>Thông tin cá nhân</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <h5>Họ và tên</h5>
-                                    <p class="mb-0"><?php echo e($user->name); ?></p>
-                                </div>
-                                <div class="mb-3">
-                                    <h5>Email</h5>
-                                    <p class="mb-0"><?php echo e($user->email); ?></p>
-                                </div>
-                                <div class="mb-3">
-                                    <h5>Phòng ban</h5>
-                                    <p class="mb-0"><?php echo e($user->department ?? 'Chưa cập nhật'); ?></p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <h5>Chức vụ</h5>
-                                    <p class="mb-0"><?php echo e($user->position ?? 'Nhân viên'); ?></p>
-                                </div>
-                                <div class="mb-3">
-                                    <h5>Ngày vào làm</h5>
-                                    <p class="mb-0"><?php echo e($user->join_date ?? 'Chưa cập nhật'); ?></p>
-                                </div>
-                                <div class="mb-3">
-                                    <h5>Số điện thoại</h5>
-                                    <p class="mb-0"><?php echo e($user->phone ?? 'Chưa cập nhật'); ?></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Toggle sidebar on mobile
-        document.getElementById('sidebarToggle').addEventListener('click', function() {
-            document.querySelector('.sidebar').classList.toggle('show');
-            document.querySelector('.sidebar-overlay').style.display = 'block';
-        });
 
-        // Close sidebar when clicking overlay
-        document.querySelector('.sidebar-overlay').addEventListener('click', function() {
-            document.querySelector('.sidebar').classList.remove('show');
-            this.style.display = 'none';
-        });
-
-        // Update current date
-        function updateCurrentDate() {
-            const now = new Date();
-            const options = { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            };
-            document.getElementById('current-date').textContent = 
-                now.toLocaleDateString('vi-VN', options);
-        }
-        
-        updateCurrentDate();
-
-        // Toggle sidebar on window resize
-        function handleResize() {
-            if (window.innerWidth > 768) {
-                document.querySelector('.sidebar').classList.remove('show');
-                document.querySelector('.sidebar-overlay').style.display = 'none';
-            }
-        }
-        
-        window.addEventListener('resize', handleResize);
-    </script>
 </body>
 </html><?php /**PATH C:\xampp\htdocs\DET\resources\views/nhanvien/dashboard.blade.php ENDPATH**/ ?>

@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Pagination\Paginator;
+use App\Models\UngVien;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,20 +23,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-    //     config([
-    //     'broadcasting.default' => 'pusher',
-    //     'broadcasting.connections.pusher.key' => '0b54b4db6210829f1a42',
-    //     'broadcasting.connections.pusher.secret' => '4dc8f4a313b66219a9e5',
-    //     'broadcasting.connections.pusher.app_id' => '1751438',
-    //     'broadcasting.connections.pusher.options.cluster' => 'ap1',
-    //     'broadcasting.connections.pusher.options.useTLS' => true,
+        // Sử dụng template Bootstrap 5 cho phân trang mặc định
+        Paginator::useBootstrapFive();
 
-    // ]);
-        // Share the authenticated user with all views
+        // Share the authenticated user and applicant count with all views
         View::composer('*', function ($view) {
             if (Auth::check()) {
                 $view->with('user', Auth::user());
             }
+
+            $ungVienDangXuLyCount = UngVien::where('trang_thai', 'dang_xu_ly')->count();
+            $view->with('ungVienDangXuLyCount', $ungVienDangXuLyCount);
         });
     }
 }

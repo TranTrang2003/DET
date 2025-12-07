@@ -3,7 +3,6 @@
 <?php $__env->startSection('title', 'Quản lý công-lương'); ?>
 
 <?php $__env->startPush('styles'); ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
@@ -12,11 +11,6 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h1 class="h3 mb-0">Quản lý công</h1>
-                <div>
-                    <!-- <button type="button" class="btn btn-success" onclick="exportExcel(event)">
-                        <i class="fas fa-file-export me-1"></i> Xuất Excel
-                    </button> -->
-                </div>
             </div>
         </div>
     </div>
@@ -73,24 +67,14 @@
     <!-- Bộ lọc -->
     <div class="card filter-card mb-4">
         <div class="card-body">
-            <form id="filterForm" method="GET" class="row g-3">
+            <form method="GET" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label">Tháng/Năm</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
-                        <input type="month" 
-                            name="thang" 
-                            class="form-control" 
-                            value="<?php echo e(request('thang', \Carbon\Carbon::now()->format('Y-m'))); ?>"
-                            onchange="this.form.submit()"
-                            min="2020-01" 
-                            max="<?php echo e(\Carbon\Carbon::now()->format('Y-m')); ?>"
-                            pattern="[0-9]{4}-[0-9]{2}">
-                    </div>
+                    <label for="month" class="form-label">Chọn tháng</label>
+                    <input type="month" class="form-control" id="month" name="month" value="<?php echo e($selectedMonth); ?>">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Phòng ban</label>
-                    <select name="phong_ban_id" class="form-select" onchange="this.form.submit()">
+                    <select name="phong_ban_id" class="form-select">
                         <option value="">Tất cả phòng ban</option>
                         <?php $__currentLoopData = $phongBans; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $phongBan): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <option value="<?php echo e($phongBan->id); ?>" <?php echo e(request('phong_ban_id') == $phongBan->id ? 'selected' : ''); ?>>
@@ -102,16 +86,17 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Trạng thái</label>
-                    <select name="trang_thai" class="form-select" onchange="this.form.submit()">
+                    <select name="trang_thai" class="form-select">
                         <option value="">Tất cả</option>
                         <option value="cho_duyet" <?php echo e(request('trang_thai') == 'cho_duyet' ? 'selected' : ''); ?>>Chờ duyệt</option>
                         <option value="da_duyet" <?php echo e(request('trang_thai') == 'da_duyet' ? 'selected' : ''); ?>>Đã duyệt</option>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <a href="<?php echo e(route('admin.cham-cong.index')); ?>" class="btn btn-secondary">
-                        <i class="fas fa-sync-alt me-1"></i> Làm mới
-                    </a>
+                <div class="col-md-3 d-flex align-items-end justify-content-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-1"></i> Lọc
+                    </button>
+                    <a href="<?php echo e(url()->current()); ?>" class="btn btn-outline-secondary">Đặt lại</a>
                 </div>
             </form>
         </div>
@@ -186,11 +171,13 @@
                                             $badgeClass = [
                                                 'cho_duyet' => 'bg-warning',
                                                 'da_duyet' => 'bg-success',
+                                                'bi_tu_choi' => 'bg-danger',
                                             ][$chamCong->trang_thai] ?? 'bg-secondary';
                                             
                                             $statusText = [
                                                 'cho_duyet' => 'Chờ duyệt',
                                                 'da_duyet' => 'Đã duyệt',
+                                                'bi_tu_choi' => 'Bị từ chối',
                                             ][$chamCong->trang_thai] ?? $chamCong->trang_thai;
                                         ?>
                                         <span class="badge <?php echo e($badgeClass); ?> status-badge">
@@ -205,6 +192,11 @@
                                                class="btn btn-info" title="Xem chi tiết">
                                                 <i class="fas fa-eye"></i>
                                             </a>
+                                            <?php if($chamCong->trang_thai === 'da_duyet'): ?>
+                                                <button type="button" class="btn btn-warning btn-unlock" data-id="<?php echo e($chamCong->id); ?>">
+                                                    <i class="fas fa-unlock"></i> Mở khóa
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>
@@ -231,17 +223,9 @@
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('scripts'); ?>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
 
-
-
 $(document).ready(function() {
-    // Khởi tạo datepicker
-    flatpickr("input[type=month]", {
-        dateFormat: "Y-m",
-        allowInput: true
-    });
     
     // Xử lý chọn tất cả
     $('#selectAll').change(function() {
@@ -286,7 +270,7 @@ $(document).on('change', '.chamcong-checkbox', updateSelectedCount);
                 data: {
                     _token: '<?php echo e(csrf_token()); ?>',
                     ids: ids,
-                   // trang_thai: 'da_duyet'
+                    trang_thai: 'da_duyet'
                 },
                 success: function(response) {
                         if (response.thanh_cong) {
@@ -306,6 +290,35 @@ $(document).on('change', '.chamcong-checkbox', updateSelectedCount);
                         button.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Duyệt');
                     }
                 });
+        }
+    });
+
+    // Xử lý nút Mở khóa (da_duyet -> nhap)
+    $(document).on('click', '.btn-unlock', function() {
+        const id = $(this).data('id');
+        const lyDo = prompt('Nhập lý do mở khóa (tuỳ chọn):');
+        if (id) {
+            $.ajax({
+                url: "<?php echo e(route('admin.cham-cong.unlock')); ?>",
+                type: 'POST',
+                data: {
+                    _token: '<?php echo e(csrf_token()); ?>',
+                    id: id,
+                    ly_do: lyDo || ''
+                },
+                success: function(res){
+                    if (res && res.success) {
+                        toastr.success('Đã mở khóa, trạng thái chuyển về Nháp');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        toastr.error(res?.message || 'Không thể mở khóa');
+                    }
+                },
+                error: function(xhr){
+                    const msg = xhr.responseJSON?.message || 'Có lỗi xảy ra khi mở khóa';
+                    toastr.error(msg);
+                }
+            });
         }
     });
 

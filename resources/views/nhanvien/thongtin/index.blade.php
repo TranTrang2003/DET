@@ -58,15 +58,7 @@
                     </div>
 
                     <hr>
-                    <p><strong>File CV:</strong> 
-                        @if($nhanVien->cv_path)
-                            <a href="{{ asset('storage/' . $nhanVien->cv_path) }}" target="_blank" class="text-decoration-none">
-                                <i class="fas fa-file-pdf text-danger"></i> Xem CV
-                            </a>
-                        @else
-                            <span class="text-muted">Chưa có</span>
-                        @endif
-                    </p>
+                 
                 </div>
             </div>
         </div>

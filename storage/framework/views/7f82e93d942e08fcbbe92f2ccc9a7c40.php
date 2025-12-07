@@ -43,13 +43,13 @@
                         <div class="mb-3">
                             <label for="so_ngay_cong" class="form-label">Số ngày công</label>
                             <input type="number" class="form-control" id="so_ngay_cong" name="so_ngay_cong" 
-                                   min="0" max="31" step="0.5" value="0" required>
+                                   min="0" max="26" step="0.5" value="0" required>
                         </div>
                         
                         <div class="mb-3">
                             <label for="so_gio_tang_ca" class="form-label">Giờ tăng ca</label>
                             <input type="number" class="form-control" id="so_gio_tang_ca" name="so_gio_tang_ca" 
-                                   min="0" step="0.5" value="0" required>
+                                   min="0" step="1" value="0" required>
                         </div>
                         
                         <div class="mb-3">

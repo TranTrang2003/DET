@@ -12,103 +12,108 @@ use Illuminate\Http\Request;
 
 class HopDongController extends Controller
 {
-public function index(Request $request)
-{
-    $query = HopDong::with('nhanVien')
-        ->latest();
+    public function index(Request $request)
+    {
+        $query = HopDong::with('nhanVien')
+            ->latest();
 
-    // Lọc theo từ khóa tìm kiếm
-    if ($request->has('search') && !empty($request->search)) {
-        $search = $request->search;
-        $query->where(function($q) use ($search) {
-            $q->where('so_hop_dong', 'like', "%{$search}%")
-              ->orWhereHas('nhanVien', function($q) use ($search) {
-                  $q->where('ho_ten', 'like', "%{$search}%");
-              });
-        });
+        // Lọc theo từ khóa tìm kiếm
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('so_hop_dong', 'like', "%{$search}%")
+                ->orWhereHas('nhanVien', function($q) use ($search) {
+                    $q->where('ho_ten', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        // Lọc theo loại hợp đồng
+        if ($request->has('loai_hop_dong') && !empty($request->loai_hop_dong)) {
+            $query->where('loai_hop_dong', $request->loai_hop_dong);
+        }
+
+        // Lọc theo trạng thái
+        if ($request->has('trang_thai') && !empty($request->trang_thai)) {
+            $query->where('trang_thai', $request->trang_thai);
+        }
+
+        // Thống kê
+        $stats = [
+            'total' => HopDong::count(),
+            'active' => HopDong::where('trang_thai', 'dang_hieu_luc')->count(),
+            'expiring' => HopDong::where('trang_thai', 'sap_het_han')->count(),
+            'expired' => HopDong::where('trang_thai', 'het_han')->count(),
+        ];
+
+        $hopDongs = $query->paginate(10)->withQueryString();
+
+        return view('admin.hop-dong.index', compact('hopDongs', 'stats'));
     }
 
-    // Lọc theo loại hợp đồng
-    if ($request->has('loai_hop_dong') && !empty($request->loai_hop_dong)) {
-        $query->where('loai_hop_dong', $request->loai_hop_dong);
+    public function create()
+    {
+        // Lấy danh sách nhân viên chưa có hợp đồng hiện tại
+        $nhanViens = NhanVien::whereDoesntHave('hopDongs', function($query) {
+            $query->where('ngay_ket_thuc', '>=', now())
+                ->orWhereNull('ngay_ket_thuc');
+        })->get();
+
+        return view('admin.hop-dong.create', compact('nhanViens'));
     }
 
-    // Lọc theo trạng thái
-    if ($request->has('trang_thai') && !empty($request->trang_thai)) {
-        $query->where('trang_thai', $request->trang_thai);
+    // Thêm phương thức tạo số hợp đồng  
+    protected function generateSoHopDong($maNhanVien)
+    {
+        $count = HopDong::where('nhan_vien_id', $maNhanVien)->count() + 1;
+        
+        return 'HD-' . $maNhanVien;
     }
 
-    // Thống kê
-    $stats = [
-        'total' => HopDong::count(),
-        'active' => HopDong::where('trang_thai', 'dang_hieu_luc')->count(),
-        'expiring' => HopDong::where('trang_thai', 'sap_het_han')->count(),
-        'expired' => HopDong::where('trang_thai', 'het_han')->count(),
-    ];
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nhan_vien_id' => 'required|exists:nhan_viens,id',
+            'loai_hop_dong' => 'required|in:' . implode(',', array_keys(HopDong::$loaiHopDongText)),
+            'ngay_bat_dau' => 'required|date',
+            'ngay_ket_thuc' => 'nullable|date|after:ngay_bat_dau',
+            'muc_luong' => 'nullable|numeric|min:0',
+            'mo_ta' => 'nullable|string',
+            'ghi_chu' => 'nullable|string'
+        ]);
 
-    $hopDongs = $query->paginate(10)->withQueryString();
+        DB::beginTransaction();
 
-    return view('admin.hop-dong.index', compact('hopDongs', 'stats'));
-}
+        try {
+            // Lấy thông tin nhân viên
+            $nhanVien = NhanVien::findOrFail($validated['nhan_vien_id']);
+            
+            // Tạo số hợp đồng mới với mã nhân viên
+            $soHopDong = $this->generateSoHopDong($nhanVien->ma_nhan_vien);
+            
+            // Kiểm tra trùng lặp (đảm bảo an toàn)
+            if (HopDong::where('so_hop_dong', $soHopDong)->exists()) {
+                throw new \Exception('Số hợp đồng đã tồn tại, vui lòng thử lại');
+            }
 
-public function create()
-{
-    // Lấy danh sách nhân viên chưa có hợp đồng hiện tại
-    $nhanViens = NhanVien::whereDoesntHave('hopDongs', function($query) {
-        $query->where('ngay_ket_thuc', '>=', now())
-              ->orWhereNull('ngay_ket_thuc');
-    })->get();
+            // Thêm số hợp đồng vào dữ liệu đã validate
+            $validated['so_hop_dong'] = $soHopDong;
 
-    return view('admin.hop-dong.create', compact('nhanViens'));
-}
+            $hopDong = HopDong::create($validated);
 
-// Thêm phương thức tạo số hợp đồng
-protected function generateSoHopDong()
-{
-    $latest = HopDong::latest('id')->first();
-    $number = $latest ? (int) substr($latest->so_hop_dong, -4) + 1 : 1;
-    return 'HD-' . now()->format('Ymd') . '-' . str_pad($number, 4, '0', STR_PAD_LEFT);
-}
+            DB::commit();
 
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'nhan_vien_id' => 'required|exists:nhan_viens,id',
-        'loai_hop_dong' => 'required|in:' . implode(',', array_keys(HopDong::$loaiHopDongText)),
-        'ngay_bat_dau' => 'required|date',
-        'ngay_ket_thuc' => 'nullable|date|after:ngay_bat_dau',
-        'muc_luong' => 'nullable|numeric|min:0',
-        'mo_ta' => 'nullable|string',
-        'ghi_chu' => 'nullable|string'
-    ]);
+            return redirect()
+                ->route('admin.hop-dong.index')
+                ->with('success', 'Thêm hợp đồng thành công!');
 
-    DB::beginTransaction();
-
-    try {
-        // Tạo số hợp đồng mới
-        do {
-            $soHopDong = $this->generateSoHopDong();
-            $exists = HopDong::where('so_hop_dong', $soHopDong)->exists();
-        } while ($exists);
-
-        // Thêm số hợp đồng vào dữ liệu đã validate
-        $validated['so_hop_dong'] = $soHopDong;
-
-        $hopDong = HopDong::create($validated);
-
-        DB::commit();
-
-        return redirect()
-            ->route('admin.hop-dong.index')
-            ->with('success', 'Thêm hợp đồng thành công!');
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return back()
-            ->withInput()
-            ->with('error', 'Có lỗi xảy ra khi tạo hợp đồng: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()
+                ->withInput()
+                ->with('error', 'Có lỗi xảy ra khi tạo hợp đồng: ' . $e->getMessage());
+        }
     }
-}
 
     public function show($id)
     {

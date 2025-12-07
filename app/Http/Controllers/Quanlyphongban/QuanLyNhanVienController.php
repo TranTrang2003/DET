@@ -30,8 +30,9 @@ public function index(Request $request)
         ], 403);
     }
 
-    // Khởi tạo query với điều kiện cơ bản
+    // Khởi tạo query với điều kiện cơ bản - chỉ lấy nhân viên đang làm việc
     $query = NhanVien::where('phong_ban_id', $phongBan->id)
+        ->where('trang_thai', 'dang_lam_viec')
         ->with(['phongBan', 'chucVu']);
 
     // Xử lý tìm kiếm
@@ -46,10 +47,6 @@ public function index(Request $request)
         });
     }
 
-    // Lọc theo trạng thái
-    if ($request->filled('trang_thai')) {
-        $query->where('trang_thai', $request->trang_thai);
-    }
 
     // Sắp xếp
     $sortField = $request->get('sort', 'ho_ten');
@@ -61,13 +58,10 @@ public function index(Request $request)
 
     // Thống kê
     $stats = [
-        'tongNhanVien' => NhanVien::where('phong_ban_id', $phongBan->id)->count(),
         'dangLamViec' => NhanVien::where('phong_ban_id', $phongBan->id)
                                 ->where('trang_thai', 'dang_lam_viec')
                                 ->count(),
-        'nghiViec' => NhanVien::where('phong_ban_id', $phongBan->id)
-                            ->where('trang_thai', 'da_nghi_viec')
-                            ->count(),
+        
     ];
 
     return view('quanlyphongban.nhanvien.index', array_merge(
@@ -118,7 +112,7 @@ public function export(Request $request)
     return Excel::download(new \App\Exports\NhanVienExport([
         'phong_ban_id' => $phongBan->id,
         'search' => $request->search,
-        'trang_thai' => $request->trang_thai
+        'trang_thai' => 'dang_lam_viec'
     ]), $fileName);
 }
 }

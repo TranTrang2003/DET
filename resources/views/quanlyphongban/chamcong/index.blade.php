@@ -10,15 +10,21 @@
             <i class="fas fa-calendar-check me-2"></i> Danh Sách Chấm Công
         </h1>
         <div class="d-flex align-items-center">
-            <div class="input-group me-3" style="width: 250px;">
+            <div class="input-group me-5" style="width:500px;">
                 <input type="month" 
                        class="form-control" 
                        id="filterMonth" 
                        value="{{ request('thang', \Carbon\Carbon::now()->format('Y-m')) }}"
                        onchange="filterByMonth(this.value)">
-                <button class="btn btn-warning" type="button" onclick="showImportModal()">
-                    <i class="fas fa-file-import me-1"></i> Import 
+                <a class="btn btn-outline-primary ms-2" href="{{ route('quanlyphongban.chamcong.download-template', ['thang' => request('thang', \Carbon\Carbon::now()->format('Y-m'))]) }}">
+                    <i class="fas fa-download me-1"></i> Tải Excel mẫu
+                </a>
+                <button class="btn btn-primary ms-2" type="button" onclick="showExcelImportModal()">
+                    <i class="fas fa-file-excel me-1"></i> Import Excel
                 </button>
+                <!-- <button class="btn btn-warning ms-2" type="button" onclick="showImportModal()">
+                    <i class="fas fa-file-import me-1"></i> File chứng minh
+                </button> -->
             </div>
             
         </div>
@@ -137,62 +143,35 @@
                                         <td>{{ $nhanViens->firstItem() + $index }}</td>
                                         <td>NV{{ str_pad($nhanVien->id, 4, '0', STR_PAD_LEFT) }}</td>
                                         <td>{{ $nhanVien->ho_ten }}</td>
-                                        
-                                        <!-- Số ngày công -->
+
+                                        <!-- Số ngày công (chỉ hiển thị) -->
+                                        <td class="text-center">{{ isset($chamCong) ? number_format((float)($chamCong->so_ngay_cong ?? 0), 1) : '0.0' }}</td>
+
+                                        <td class="text-center">{{ (int)($chamCong->so_gio_tang_ca ?? 0) }}</td>
+
+                                        <!-- File chứng minh -->
                                         <td class="text-center">
-                                            @if($isLocked)
-                                                {{ $chamCong->so_ngay_cong ?? 0 }}
+                                            @if($chamCong && $chamCong->file_path)
+                                                @php
+                                                    $fileIcon = '';
+                                                    $fileExt = strtolower(pathinfo($chamCong->file_path, PATHINFO_EXTENSION));
+                                                    if (in_array($fileExt, ['jpg', 'jpeg', 'png'])) {
+                                                        $fileIcon = 'fa-image';
+                                                    } elseif (in_array($fileExt, ['doc', 'docx'])) {
+                                                        $fileIcon = 'fa-file-word';
+                                                    } else {
+                                                        $fileIcon = 'fa-file';
+                                                    }
+                                                    $fileUrl = asset('storage/' . $chamCong->file_path);
+                                                @endphp
+                                                <a href="{{ $fileUrl }}" target="_blank" class="btn btn-sm btn-info" title="Xem file chứng minh">
+                                                    <i class="fas {{ $fileIcon }} me-1"></i> Xem file
+                                                </a>
                                             @else
-                                                <input type="number" 
-                                                       name="nhan_vien[{{ $nhanVien->id }}][so_ngay_cong]" 
-                                                       class="form-control form-control-sm text-center" 
-                                                       value="{{ $chamCong->so_ngay_cong ?? 0 }}" 
-                                                       min="0" max="31" step="0.5" required>
+                                                <span class="text-muted">Chưa có file</span>
                                             @endif
                                         </td>
-                                        
-                                        <!-- Giờ tăng ca -->
-                                        <td class="text-center">
-                                            @if($isLocked)
-                                                {{ $chamCong->so_gio_tang_ca ?? 0 }}
-                                            @else
-                                                <input type="number" 
-                                                       name="nhan_vien[{{ $nhanVien->id }}][so_gio_tang_ca]" 
-                                                       class="form-control form-control-sm text-center" 
-                                                       value="{{ $chamCong->so_gio_tang_ca ?? 0 }}" 
-                                                       min="0" step="0.5" required>
-                                            @endif
-                                        </td>
-                                        
-                                         <!-- File chứng minh -->
-                                        <td class="text-center">
-                                        @if($chamCong && $chamCong->file_path)
-                                            @php
-                                                $fileIcon = '';
-                                                $fileExt = strtolower(pathinfo($chamCong->file_path, PATHINFO_EXTENSION));
-                                                
-                                                if (in_array($fileExt, ['jpg', 'jpeg', 'png'])) {
-                                                    $fileIcon = 'fa-image';
-                                                } elseif (in_array($fileExt, ['doc', 'docx'])) {
-                                                    $fileIcon = 'fa-file-word';
-                                                } else {
-                                                    $fileIcon = 'fa-file';
-                                                }
-                                                
-                                                $fileUrl = asset('storage/' . $chamCong->file_path);
-                                            @endphp
-                                            
-                                            <a href="{{ $fileUrl }}" 
-                                            target="_blank" 
-                                            class="btn btn-sm btn-info"
-                                            title="Xem file chứng minh">
-                                                <i class="fas {{ $fileIcon }} me-1"></i> Xem file
-                                            </a>
-                                        @else
-                                            <span class="text-muted">Chưa có file</span>
-                                        @endif
-                                        </td>
-                                        
+
                                         <!-- Trạng thái -->
                                         <td class="text-center">
                                             @if($chamCong)
@@ -213,25 +192,18 @@
                                                 <span class="badge bg-light text-dark">Chưa chấm công</span>
                                             @endif
                                         </td>
-                                        
+
                                         <!-- Thao tác -->
                                         <td class="text-center">
                                             @if($chamCong)
-                                                <a href="{{ route('quanlyphongban.chamcong.edit', $chamCong->id) }}" 
-                                                   class="btn btn-sm btn-primary" 
-                                                   @if($isLocked) disabled @endif
-                                                   title="Chỉnh sửa">
+                                                <a href="{{ route('quanlyphongban.chamcong.edit', $chamCong->id) }}" class="btn btn-sm btn-primary" @if($isLocked) disabled @endif title="Chỉnh sửa">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <a href="{{ route('quanlyphongban.chamcong.show', $chamCong->id) }}" 
-                                                   class="btn btn-sm btn-info"
-                                                   title="Xem chi tiết">
+                                                <a href="{{ route('quanlyphongban.chamcong.show', $chamCong->id) }}" class="btn btn-sm btn-info" title="Xem chi tiết">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                             @else
-                                                <a href="{{ route('quanlyphongban.chamcong.create', ['nhan_vien_id' => $nhanVien->id, 'thang' => request('thang', \Carbon\Carbon::now()->format('Y-m'))]) }}" 
-                                                   class="btn btn-sm btn-success"
-                                                   title="Tạo mới chấm công">
+                                                <a href="{{ route('quanlyphongban.chamcong.create', ['nhan_vien_id' => $nhanVien->id, 'thang' => request('thang', \Carbon\Carbon::now()->format('Y-m'))]) }}" class="btn btn-sm btn-success" title="Tạo mới chấm công">
                                                     <i class="fas fa-plus"></i>
                                                 </a>
                                             @endif
@@ -241,14 +213,11 @@
                             </tbody>
                         </table>
                     </div>
-                    
+
                     @if(!$daGuiDuyet)
                     <div class="mt-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <button type="submit" class="btn btn-primary" name="action" value="save">
-                                    <i class="fas fa-save me-1"></i> Lưu thay đổi
-                                </button>
                                 <button type="button" id="submitForApproval" class="btn btn-success">
                                     <i class="fas fa-paper-plane me-1"></i> Gửi duyệt
                                 </button>
@@ -265,6 +234,33 @@
                     Không có nhân viên nào trong phòng ban của bạn.
                 </div>
             @endif
+        </div>
+    </div>
+</div>
+
+<!-- Excel Import Modal -->
+<div class="modal fade" id="excelImportModal" tabindex="-1" aria-labelledby="excelImportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nhập chấm công từ Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="excelImportForm" action="{{ route('quanlyphongban.chamcong.import-excel') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Chọn file Excel (.xls, .xlsx)</label>
+                        <input type="file" name="file" class="form-control" accept=".xls,.xlsx" required>
+                        <div class="form-text">Tối đa 10MB. Vui lòng dùng đúng file mẫu.</div>
+                    </div>
+                    <input type="hidden" id="excelMonth" name="thang" value="{{ request('thang', \Carbon\Carbon::now()->format('Y-m')) }}">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Nhập dữ liệu</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -301,192 +297,12 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const fileInput = document.querySelector('input[name="file_chung"]');
-    const filePreview = document.getElementById('filePreview');
-    
-    fileInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        
-        const fileType = file.type;
-        const fileName = file.name;
-        const fileSize = (file.size / 1024 / 1024).toFixed(2) + ' MB';
-        
-        let previewHtml = `
-            <div class="card">
-                <div class="card-body p-2">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-file me-2" style="font-size: 2rem;"></i>
-                        <div>
-                            <div class="fw-bold">${fileName}</div>
-                            <small class="text-muted">${fileType} • ${fileSize}</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        filePreview.innerHTML = previewHtml;
-    });
-});
+    window.ChamCongQlpb = {
+        submitUrl: "{{ route('quanlyphongban.chamcong.submit-for-approval') }}",
+        exportUrl: "{{ route('quanlyphongban.chamcong.export') }}"
+    };
 </script>
-@endpush
-
-@push('scripts')
-<script>
-// Hàm mở modal import
-function showImportModal() {
-    $('#importForm')[0].reset();
-    $('.form-text').html('Tải lên file Excel (tối đa 5MB)');
-    $('#importModal').modal('show');
-}
-
-// Xử lý submit form import
-$('#importForm').on('submit', function(e) {
-    e.preventDefault();
-    
-    const form = $(this);
-    const formData = new FormData(this);
-    const url = "{{ route('quanlyphongban.chamcong.import') }}?thang=" + $('#filterMonth').val();
-    const loadingToast = toastr.info('Đang xử lý file...', {timeOut: 0, closeButton: false});
-    
-    // Vô hiệu hóa nút và hiển thị trạng thái loading
-    const submitBtn = form.find('button[type="submit"]');
-    const originalBtnText = submitBtn.html();
-    submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...');
-    
-    $.ajax({
-        url: url,
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        success: function(response) {
-            toastr.clear(loadingToast);
-            toastr.success(response.message || 'Nhập dữ liệu thành công!');
-            $('#importModal').modal('hide');
-            
-            // Tự động làm mới trang sau 1 giây
-            setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-        },
-        error: function(xhr) {
-            toastr.clear(loadingToast);
-            let errorMsg = 'Có lỗi xảy ra khi nhập file';
-            
-            if (xhr.responseJSON && xhr.responseJSON.message) {
-                errorMsg = xhr.responseJSON.message;
-            } else if (xhr.responseText) {
-                try {
-                    const response = JSON.parse(xhr.responseText);
-                    errorMsg = response.message || errorMsg;
-                } catch (e) {
-                    errorMsg = xhr.responseText;
-                }
-            }
-            
-            toastr.error(errorMsg);
-        },
-        complete: function() {
-            // Khôi phục trạng thái nút
-            submitBtn.prop('disabled', false).html(originalBtnText);
-        }
-    });
-});
-
-// Hiển thị tên file khi chọn
-$('#importFile').on('change', function() {
-    const fileName = $(this).val().split('\\').pop();
-    if (fileName) {
-        $(this).next('.form-text').html(`Đã chọn: <strong>${fileName}</strong>`);
-    }
-});
-
-// Xử lý filter theo tháng
-function filterByMonth(month) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('thang', month);
-    window.location.href = url.toString();
-}
-
-// Xử lý xuất Excel
-function exportExcel() {
-    const month = document.getElementById('filterMonth').value;
-    window.location.href = "{{ route('quanlyphongban.chamcong.export') }}?thang=" + month;
-}
-
-// Xử lý khi chọn file chung
-$('#commonFile').on('change', function() {
-    const file = this.files[0];
-    if (!file) return;
-    
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('thang', $('input[name="thang"]').val());
-    formData.append('_token', '{{ csrf_token() }}');
-    
-    const loadingToast = toastr.info('Đang tải lên file...', {timeOut: 0, closeButton: false});
-    
-    $.ajax({
-        url: '{{ route("quanlyphongban.chamcong.upload-common-file") }}',
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-            toastr.clear(loadingToast);
-            toastr.success(response.message);
-            setTimeout(() => window.location.reload(), 1000);
-        },
-        error: function(xhr) {
-            toastr.clear(loadingToast);
-            const errorMsg = xhr.responseJSON?.message || 'Có lỗi xảy ra khi tải lên file';
-            toastr.error(errorMsg);
-        }
-    });
-});
-
-// Xác nhận trước khi gửi duyệt
-$('#submitForApproval').on('click', function(e) {
-    e.preventDefault();
-    
-    const month = document.getElementById('filterMonth').value;
-    const monthName = new Date(month + '-01').toLocaleDateString('vi-VN', {month: 'long', year: 'numeric'});
-    
-    Swal.fire({
-        title: 'Xác nhận gửi duyệt',
-        html: `Bạn có chắc chắn muốn gửi chấm công tháng <b>${monthName}</b> lên duyệt?<br><br>
-              <small class="text-muted">Sau khi gửi, bạn không thể chỉnh sửa dữ liệu tháng này.</small>`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Đồng ý',
-        cancelButtonText: 'Hủy',
-        reverseButtons: true
-    }).then((result) => {
-        if (result.isConfirmed) {
-            const form = $('#chamCongForm');
-            form.find('input[name="action"]').remove();
-            form.append('<input type="hidden" name="action" value="submit">');
-            form.append(`<input type="hidden" name="thang" value="${month}">`);
-            form.submit();
-        }
-    });
-});
-
-// Hiển thị thông báo từ session
-@if(session('success'))
-    toastr.success('{{ session('success') }}');
-@endif
-
-@if(session('error'))
-    toastr.error('{{ session('error') }}');
-@endif
-</script>
+<script src="{{ asset('js/chamcong-qlpb-index.js') }}"></script>
 @endpush
 
 @endsection

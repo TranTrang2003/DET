@@ -20,6 +20,7 @@ Route::get('/quanly/cham-cong', [\App\Http\Controllers\Quanlyphongban\ChamCongCo
 use App\Http\Controllers\NhanVien\NhanVienDashboardController;
 use App\Http\Controllers\NhanVien\ThongtinNV;
 use App\Http\Controllers\NhanVien\ChamcongNV;
+use App\Http\Controllers\QuanLyPhongBan\LuongController as QlplLuongController;
 use App\Http\Controllers\Admin\PhongBanController;
 use app\Mail\HenPhongVanMail;
 use app\Mail\TrungTuyenMail;
@@ -105,14 +106,19 @@ Route::middleware(['auth'])
     
         // Quản lý nhân viên
         Route::resource('nhan-vien', NhanVienController::class);
+        Route::get('cuu-nhan-vien', [NhanVienController::class, 'cuuNhanVien'])->name('cuu-nhan-vien.index');
+        Route::get('cuu-nhan-vien/{id}', [NhanVienController::class, 'showCuuNhanVien'])->name('cuu-nhan-vien.show');
+        Route::put('cuu-nhan-vien/{id}/ngay-nghi-viec', [NhanVienController::class, 'updateNgayNghiViec'])->name('cuu-nhan-vien.update-ngay-nghi-viec');
         Route::get('nhan-vien/export/excel', [NhanVienController::class, 'export'])
             ->name('nhan-vien.export-excel');
         Route::get('nhan-vien/export-detail/{id}', [NhanVienController::class, 'exportDetail'])
             ->name('nhan-vien.exportDetail');
         Route::post('nhan-vien/upload-avatar/{id}', [NhanVienController::class, 'uploadAvatar'])
             ->name('nhan-vien.upload-avatar');
-         Route::get('nhan-vien/{id}', [NhanVienController::class, 'show'])
+        Route::get('nhan-vien/{id}', [NhanVienController::class, 'show'])
             ->name('nhan-vien.show');
+        Route::get('/nhanvien/export', [NhanVienController::class, 'export'])->name('nhanvien.export');
+
 
         // Quản lý chức vụ
         Route::get('chuc-vu', [ChucVuController::class, 'index'])->name('chuc-vu.index');
@@ -134,11 +140,17 @@ Route::middleware(['auth'])
         Route::resource('hop-dong', HopDongController::class);
         Route::get('hop-dong/export', [HopDongController::class, 'export'])->name('hop-dong.export');
 
+        // Lương - tiện ích
+        Route::get('luong/find-nv', [\App\Http\Controllers\Admin\LuongController::class, 'findNhanVienByCode'])->name('luong.find-nv');
+        Route::post('luong/khau-tru', [\App\Http\Controllers\Admin\LuongController::class, 'storeKhauTru'])->name('luong.khau-tru.store');
+
         // Chấm công
         Route::resource('cham-cong', ChamCongController::class);
-       
-       
-        
+        // Hành động theo trạng thái
+        Route::post('cham-cong/approve', [ChamCongController::class, 'approve'])->name('cham-cong.approve');
+        Route::post('cham-cong/reject', [ChamCongController::class, 'reject'])->name('cham-cong.reject');
+        Route::post('cham-cong/unlock', [ChamCongController::class, 'unlock'])->name('cham-cong.unlock');
+
         // Xử lý hàng loạt
         Route::post('cham-cong/duyet-nhieu', [ChamCongController::class, 'duyetNhieu'])
             ->name('cham-cong.duyet-nhieu');
@@ -147,14 +159,11 @@ Route::middleware(['auth'])
 
 
         // Luong
+        Route::get('luong/export-all', [LuongController::class, 'exportAll'])->name('luong.export-all');
+        Route::get('luong/{id}/export-one', [LuongController::class, 'exportOne'])->name('luong.export-one');
         Route::resource('luong', LuongController::class);
-        // Route::get('luong/export', [LuongController::class, 'export'])->name('luong.export');
-
 
     });
-
-    
-
 
 // Quanlyphongban routes
 Route::middleware(['auth', 'is_phong_ban'])
@@ -177,6 +186,19 @@ Route::middleware(['auth', 'is_phong_ban'])
                     ->name('export-excel');
            
             });
+        
+        // Luong - Quản lý phòng ban
+        // Route::resource('luong', \App\Http\Controllers\Quanlyphongban\LuongController::class)
+        //     ->only(['index', 'show']);
+
+        // Route::post('luong/mark-received', [\App\Http\Controllers\Quanlyphongban\LuongController::class, 'markReceived'])
+        //     ->name('luong.mark-received');
+
+        // // (tuỳ chọn nếu bạn cần export cho QLPB)
+        // Route::get('luong/export-all', [\App\Http\Controllers\Quanlyphongban\LuongController::class, 'exportAll'])
+        //     ->name('luong.export-all');
+        // Route::get('luong/{id}/export-one', [\App\Http\Controllers\Quanlyphongban\LuongController::class, 'exportOne'])
+        //     ->name('luong.export-one');
 
         // Chấm công qlpb
         Route::prefix('cham-cong')
@@ -186,13 +208,33 @@ Route::middleware(['auth', 'is_phong_ban'])
             Route::get('/create', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'create'])->name('create');
             Route::get('/{chamCong}/edit', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'edit'])->name('edit');
             Route::post('/', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'store'])->name('store');
-            Route::get('/{chamCong}', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'show'])->name('show');
-            Route::get('/api/nhan-vien', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'getNhanVien'])->name('api.nhanvien');
+            Route::post('/{chamCong}/update', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'update'])->name('update');
+
+            // Upload file chứng minh chung (hiện có)
             Route::post('/import', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'import'])->name('import');
-            Route::post('/upload-common-file', [ChamCongController::class, 'uploadCommonFile'])->name('upload-common-file');
+            Route::post('/upload-common-file', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'uploadCommonFile'])->name('upload-common-file');
+
+            // Excel: tải template và import Excel chấm công
+            Route::get('/download-template', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'downloadTemplate'])
+                ->name('download-template');
+            Route::get('cham-cong/xuat-bao-cao', [\App\Http\Controllers\Admin\ChamCongController::class, 'xuatBaoCao'])
+            ->name('cham-cong.xuat-bao-cao');
+
+            // Gửi duyệt chấm công theo tháng
+            Route::post('/submit-for-approval', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'submitForApproval'])
+                ->name('submit-for-approval');
+
+            Route::post('/import-excel', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'importExcel'])->name('import-excel');
+
             Route::get('/export', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'export'])   ->name('export');
-            Route::post('/gui-duyet', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'guiDuyet'])
-            ->name('guichoduyet');
+            // Hành động theo trạng thái
+            Route::post('/submit', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'submit'])->name('submit');
+            Route::post('/recall', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'recall'])->name('recall');
+            Route::post('/resubmit', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'resubmit'])->name('resubmit');
+
+            // Đặt các route động ở cuối để không nuốt các route tĩnh như /download-template
+            Route::get('/{chamCong}', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'show'])->name('show');
+            Route::delete('/{chamCong}', [\App\Http\Controllers\Quanlyphongban\ChamCongController::class, 'destroy'])->name('destroy');
         });
                 
 

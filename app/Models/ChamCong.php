@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\NhanVien;
 use App\Models\PhongBan;
 use App\Models\HopDong;
+use App\Models\Luong;
 
 
 class ChamCong extends Model
@@ -84,55 +85,55 @@ class ChamCong extends Model
         return $this->belongsTo(User::class, 'nguoi_gui_id');
     }
     
-    public function tinhLuong()
-{
-    // Sử dụng mức lương đã lưu trong bảng chấm công nếu có
-    $luongCoBan = $this->muc_luong;
+//     public function tinhLuong()
+// {
+//     // Sử dụng mức lương đã lưu trong bảng chấm công nếu có
+//     $luongCoBan = $this->muc_luong;
     
-    // Nếu không có mức lương trong bảng chấm công, thử lấy từ hợp đồng
-    if (!$luongCoBan) {
-        if (!$this->relationLoaded('hopDong')) {
-            $this->load('hopDong');
-        }
+//     // Nếu không có mức lương trong bảng chấm công, thử lấy từ hợp đồng
+//     if (!$luongCoBan) {
+//         if (!$this->relationLoaded('hopDong')) {
+//             $this->load('hopDong');
+//         }
         
-        if (!$this->hopDong) {
-            throw new \Exception("Không tìm thấy hợp đồng cho chấm công #{$this->id}");
-        }
+//         if (!$this->hopDong) {
+//             throw new \Exception("Không tìm thấy hợp đồng cho chấm công #{$this->id}");
+//         }
         
-        $luongCoBan = $this->hopDong->muc_luong;
-    }
+//         $luongCoBan = $this->hopDong->muc_luong;
+//     }
 
-    // Kiểm tra dữ liệu đầu vào
-    if (!is_numeric($luongCoBan) || $luongCoBan <= 0) {
-        throw new \Exception("Mức lương cơ bản không hợp lệ");
-    }
+//     // Kiểm tra dữ liệu đầu vào
+//     if (!is_numeric($luongCoBan) || $luongCoBan <= 0) {
+//         throw new \Exception("Mức lương cơ bản không hợp lệ");
+//     }
 
-    if (!is_numeric($this->so_ngay_cong) || $this->so_ngay_cong <= 0 || $this->so_ngay_cong > 26) {
-        throw new \Exception("Số ngày công phải lớn hơn 0 và nhỏ hơn hoặc bằng 26");
-    }
+//     if (!is_numeric($this->so_ngay_cong) || $this->so_ngay_cong <= 0 || $this->so_ngay_cong > 26) {
+//         throw new \Exception("Số ngày công phải lớn hơn 0 và nhỏ hơn hoặc bằng 26");
+//     }
 
-    $soNgayCong = (float) $this->so_ngay_cong;
-    $soGioTangCa = max(0, (float) $this->so_gio_tang_ca); // Đảm bảo số giờ không âm
+//     $soNgayCong = (float) $this->so_ngay_cong;
+//     $soGioTangCa = max(0, (float) $this->so_gio_tang_ca); // Đảm bảo số giờ không âm
 
-    // Tính lương cơ bản theo ngày (26 ngày công/tháng)
-    $luongTheoNgay = ($luongCoBan / 26) * $soNgayCong;
+//     // Tính lương cơ bản theo ngày (26 ngày công/tháng)
+//     $luongTheoNgay = ($luongCoBan / 26) * $soNgayCong;
     
-    // Tính lương giờ (lương 1 giờ làm việc bình thường)
-    $luongGio = $luongCoBan / (26 * 8);
+//     // Tính lương giờ (lương 1 giờ làm việc bình thường)
+//     $luongGio = $luongCoBan / (26 * 8);
     
-    // Tính lương tăng ca (hệ số 1.5)
-    $luongTangCa = $soGioTangCa * ($luongGio * 1.5);
+//     // Tính lương tăng ca (hệ số 1.5)
+//     $luongTangCa = $soGioTangCa * ($luongGio * 1.5);
     
-    // Tổng thực lãnh
-    $thucLanh = $luongTheoNgay + $luongTangCa;
+//     // Tổng thực lãnh
+//     $thucLanh = $luongTheoNgay + $luongTangCa;
 
-    // Làm tròn đến hàng đơn vị VNĐ
-    return [
-        'luong_theo_ngay' => round($luongTheoNgay),
-        'luong_tang_ca' => round($luongTangCa),
-        'thuc_lanh' => round($thucLanh)
-    ];
-}
+//     // Làm tròn đến hàng đơn vị VNĐ
+//     return [
+//         'luong_theo_ngay' => round($luongTheoNgay),
+//         'luong_tang_ca' => round($luongTangCa),
+//         'thuc_lanh' => round($thucLanh)
+//     ];
+// }
 
 
 
@@ -153,5 +154,9 @@ class ChamCong extends Model
     public function hopDong()
     {
         return $this->belongsTo(HopDong::class, 'hop_dong_id');
+    }
+    public function luong(): HasOne
+    {
+        return $this->hasOne(Luong::class, 'cham_cong_id');
     }
 }

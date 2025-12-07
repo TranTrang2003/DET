@@ -143,15 +143,18 @@
                     </div>
 
                     <!-- Ngày ứng tuyển -->
-                    <div class="mb-3">
-                        <label class="form-label">Ngày ứng tuyển</label>
-                        <input type="date" 
-                            class="form-control @error('ngay_ung_tuyen') is-invalid @enderror" 
-                            name="ngay_ung_tuyen" 
-                            value="{{ old('ngay_ung_tuyen', date('Y-m-d')) }}">
-                        @error('ngay_ung_tuyen')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        <div class="form-text small">Mặc định là hôm nay nếu không chọn.</div>
-                    </div>
+                 <div class="mb-3">
+                    <label class="form-label">Ngày giờ ứng tuyển</label>
+                    <input type="datetime-local" 
+                        step="1" 
+                        class="form-control @error('ngay_ung_tuyen') is-invalid @enderror" 
+                        name="ngay_ung_tuyen" 
+                        value="{{ old('ngay_ung_tuyen', date('Y-m-d\TH:i:s')) }}">
+                    @error('ngay_ung_tuyen')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div class="form-text small">Mặc định là thời gian hiện tại nếu không chọn.</div>
+                </div>
                     <!-- Trạng thái -->
                     <div class="mb-3">
                         <label class="form-label">Trạng thái</label>

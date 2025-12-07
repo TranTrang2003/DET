@@ -278,7 +278,7 @@
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="container">
-            <h1 class="hero-title">Công Ty Dệt May </h1>
+            <h1 class="hero-title">Công Ty Cổ phần Dệt </h1>
             <p class="hero-subtitle">Chất lượng tạo nên thương hiệu - Uy tín xây dựng tương lai</p>
         </div>
     </section>

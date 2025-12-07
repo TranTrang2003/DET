@@ -23,18 +23,17 @@ public function up()
         $table->integer('so_ngay_cong')->default(0);
         $table->decimal('so_gio_tang_ca', 5, 2)->default(0);
         $table->text('ghi_chu')->nullable();
-        
+        $table->text('ly_do')->nullable();
+
         // Thông tin file
         $table->string('file_path')->nullable();
         $table->string('file_type')->nullable();
         
         // Trạng thái và xử lý
-        $table->enum('trang_thai', ['draft', 'cho_duyet', 'da_duyet',  'da_chot'])
-              ->default('draft');
+        $table->enum('trang_thai', ['nhap', 'cho_duyet', 'da_duyet', 'bi_tu_choi', 'da_chot'])
+              ->default('nhap');
         
         // Thông tin người gửi/duyệt
-        $table->foreignId('nguoi_gui_id')->nullable()->constrained('users');
-        $table->foreignId('nguoi_duyet_id')->nullable()->constrained('users');
         $table->timestamp('thoi_gian_gui')->nullable();
         $table->timestamp('thoi_gian_duyet')->nullable();
         $table->text('ly_do_tu_choi')->nullable();

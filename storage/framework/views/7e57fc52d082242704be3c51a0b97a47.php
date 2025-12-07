@@ -155,16 +155,20 @@
                         <span>Thông tin nhân viên</span>
                     </a>
                 </li>
-                <!-- <li class="nav-item">
-                    <a href="<?php echo e(route('quanlyphongban.hopdong.index')); ?>" class="nav-link <?php echo e(request()->routeIs('quanlyphongban.hopdong.*') ? 'active' : ''); ?>">
-                        <i class="fas fa-file-contract"></i>
-                        <span>Hợp đồng</span>
-                    </a>
-                </li> -->
+               
                 <li class="nav-item">
+                    <?php
+                        $__unlockCount = \App\Models\ChamCong::where('phong_ban_id', auth()->user()->phong_ban_id ?? null)
+                            ->where('trang_thai', 'nhap')
+                            ->whereNotNull('ly_do')
+                            ->count();
+                    ?>
                     <a href="<?php echo e(route('quanlyphongban.chamcong.index')); ?>" class="nav-link <?php echo e(request()->routeIs('quanlyphongban.chamcong.*') ? 'active' : ''); ?>">
                         <i class="far fa-calendar-alt"></i>
                         <span>Chấm công</span>
+                        <?php if($__unlockCount > 0): ?>
+                            <span class="badge bg-danger ms-2"><?php echo e($__unlockCount); ?></span>
+                        <?php endif; ?>
                     </a>
                 </li>
             </ul>

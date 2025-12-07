@@ -66,7 +66,8 @@
                         </div>
                         <div class="col-md-6">
                             <p><strong>CCCD:</strong> <?php echo e($nhanVien->cccd ?? 'Chưa cập nhật'); ?></p>
-                            <p><strong>Ngày bắt đầu:</strong> <?php echo e($nhanVien->ngay_bat_dau ? \Carbon\Carbon::parse($nhanVien->ngay_bat_dau)->format('d/m/Y') : 'Chưa cập nhật'); ?></p>                            <p><strong>Phòng ban:</strong> <?php echo e($nhanVien->phongBan->ten_phong ?? 'Chưa phân công'); ?></p>
+                            <p><strong>Ngày bắt đầu (theo HĐ):</strong> <?php echo e(isset($ngayBatDauHopDong) ? \Carbon\Carbon::parse($ngayBatDauHopDong)->format('d/m/Y') : 'Chưa cập nhật'); ?></p>
+                            <p><strong>Phòng ban:</strong> <?php echo e($nhanVien->phongBan->ten_phong ?? 'Chưa phân công'); ?></p>
                             <p><strong>Chức vụ:</strong> <?php echo e($nhanVien->chucVu->ten_chuc_vu ?? 'Chưa cập nhật'); ?></p>
                             <p><strong>Kinh nghiệm:</strong> <?php echo e($nhanVien->kinh_nghiem ?? 'Chưa cập nhật'); ?></p>
                             <p><strong>Ghi chú:</strong> <?php echo e($nhanVien->ghi_chu ?? 'Không có'); ?></p>

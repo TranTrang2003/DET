@@ -14,8 +14,8 @@
             <!-- <a href="{{ route('admin.nhan-vien.create') }}" class="btn btn-primary me-2">
                 <i class="fas fa-plus"></i> Thêm Mới
             </a> -->
-            <button class="btn btn-success" onclick="exportExcel()">
-                <i class="fas fa-file-excel"></i> Xuất Excel
+            <button class="btn btn-success" onclick="exportNhanVienExcel(this)" data-export-url="{{ route('admin.nhan-vien.export-excel') }}">
+                <i class="fas fa-file-excel"></i> Xuất Danh Sách
             </button>
         </div>
     </div>
@@ -47,21 +47,6 @@
                     </div>
                     <div class="align-self-center">
                         <i class="fas fa-user-check fa-2x"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card bg-danger text-white">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title">Đã Nghỉ Việc</h6>
-                        <h2 class="mb-0">{{ $nghiViec }}</h2>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-user-times fa-2x"></i>
                     </div>
                 </div>
             </div>
@@ -99,7 +84,6 @@
                         <select class="form-select" id="trang_thai" name="trang_thai">
                             <option value="">Tất cả</option>
                             <option value="dang_lam_viec" {{ request('trang_thai') === 'dang_lam_viec' ? 'selected' : '' }}>Đang làm việc</option>
-                            <option value="da_nghi_viec" {{ request('trang_thai') === 'da_nghi_viec' ? 'selected' : '' }}>Đã nghỉ việc</option>
                         </select>
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
@@ -152,9 +136,6 @@
                                             @case('dang_lam_viec')
                                                 <span class="badge bg-success">Đang làm việc</span>
                                                 @break
-                                            @case('da_nghi_viec')
-                                                <span class="badge bg-danger">Đã nghỉ việc</span>
-                                                @break
                                         @endswitch
                                     </td>
                                     <td>
@@ -188,20 +169,12 @@
                     </table>
                 </div>
                 <!-- Phân trang -->
-                    <!-- <div class="d-flex justify-content-center mt-4">
-                        {{ $nhanViens->withQueryString()->links() }}
-                    </div> -->
-                <!-- Phân trang -->
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <div>
-                        <small class="text-muted">
-                            Hiển thị {{ $nhanViens->firstItem() }} - {{ $nhanViens->lastItem() }} của {{ $nhanViens->total() }} nhân viên
-                        </small>
-                    </div>
-                    <div>
-                        {{ $nhanViens->links() }}
-                    </div>
-                </div>
+                       <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <small>Hiển thị {{ $nhanViens->firstItem() }}–{{ $nhanViens->lastItem() }} / {{ $nhanViens->total() }}</small>
+                {{ $nhanViens->onEachSide(1)->links('pagination::bootstrap-5') }}
+            </div>
+               
             @else
                 <div class="text-center py-5">
                     <i class="fas fa-users fa-3x text-muted mb-3"></i>
@@ -218,155 +191,5 @@
 @endsection
 
 @push('scripts')
-<script>
-
-// Xử lý xóa nhân viên
-$(document).on('click', '.btn-delete', function() {
-    var id = $(this).data('id');
-    var row = $(this).closest('tr');
-    
-    Swal.fire({
-        title: 'Xác nhận xóa',
-        text: 'Bạn có chắc muốn xóa nhân viên này?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Đồng ý',
-        cancelButtonText: 'Hủy bỏ'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: "{{ route('admin.nhan-vien.destroy', '') }}/" + id,
-                type: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    _method: 'DELETE'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        // Hiển thị thông báo thành công
-                        Swal.fire({
-                            position: 'center',
-                            icon: 'success',
-                            title: response.message,
-                            showConfirmButton: false,
-                            timer: 500,
-                            timerProgressBar: true,
-                            didOpen: (toast) => {
-                                toast.addEventListener('mouseenter', Swal.stopTimer)
-                                toast.addEventListener('mouseleave', Swal.resumeTimer)
-                            }
-                        });
-                        
-                        // Xóa dòng khỏi bảng
-                        row.fadeOut(400, function() {
-                            $(this).remove();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Lỗi',
-                            text: response.message
-                        });
-                    }
-                },
-                error: function(xhr) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Lỗi',
-                        text: 'Có lỗi xảy ra. Vui lòng thử lại sau!'
-                    });
-                }
-            });
-        }
-    });
-});
-// function exportExcel() {
-//     window.location.href = "{{ route('admin.nhan-vien.export-excel') }}";
-// }
-async function exportExcel(event) {
-    event.preventDefault();
-    const btn = event.target;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xuất...';
-    
-    // Lấy giá trị từ form
-    const thang = document.querySelector('input[name="thang"]').value;
-    const phongBanId = document.querySelector('select[name="phong_ban_id"]').value;
-    
-    // Sử dụng URL đầy đủ
-    const baseUrl = window.location.origin;
-    let url = `${baseUrl}/admin/cham-cong/xuat-bao-cao?`;
-    
-    // Thêm tham số
-    const params = new URLSearchParams();
-    if (thang) params.append('thang', thang);
-    if (phongBanId) params.append('phong_ban_id', phongBanId);
-    
-    // Thêm CSRF token
-    const token = document.querySelector('meta[name="csrf-token"]').content;
-    params.append('_token', token);
-    
-    console.log('Export URL:', url + params.toString()); // Debug
-    
-    // Tạo form ẩn để submit
-    const form = document.createElement('form');
-    form.method = 'GET';
-    form.action = url + params.toString();
-    form.target = '_blank';
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
-    
-    // Reset nút sau 2 giây
-    setTimeout(() => {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-file-export me-1"></i> Xuất Excel';
-    }, 2000);
-}
-
-// Kiểm tra chức vụ trưởng, phó phòng
-document.addEventListener('DOMContentLoaded', function() {
-    const chucVuSelect = document.getElementById('chuc_vu_id');
-    const phongBanSelect = document.getElementById('phong_ban_id');
-
-    if (chucVuSelect && phongBanSelect) {
-        function checkPosition() {
-            const phongBanId = phongBanSelect.value;
-            const chucVuId = chucVuSelect.value;
-            const nhanVienId = document.getElementById('nhan_vien_id')?.value; // Chỉ có trong form sửa
-
-            if (!phongBanId || !chucVuId) return;
-
-            let url = `/api/kiem-tra-vi-tri?phong_ban_id=${phongBanId}&chuc_vu_id=${chucVuId}`;
-            if (nhanVienId) {
-                url += `&tru_nhan_vien_id=${nhanVienId}`;
-            }
-
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    if (!data.valid) {
-                        alert(data.message || 'Vị trí này đã được đảm nhiệm trong phòng ban.');
-                        chucVuSelect.value = '';
-                    }
-                })
-                .catch(error => {
-                    console.error('Lỗi khi kiểm tra vị trí:', error);
-                });
-        }
-
-        // Kiểm tra khi thay đổi chức vụ
-        chucVuSelect.addEventListener('change', checkPosition);
-
-        // Kiểm tra khi thay đổi phòng ban
-        phongBanSelect.addEventListener('change', function() {
-            if (chucVuSelect.value) {
-                checkPosition();
-            }
-        });
-    }
-});
-</script>
+<script src="{{ asset('js/TTNV_index.js') }}"></script>
 @endpush

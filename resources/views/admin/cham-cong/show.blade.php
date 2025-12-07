@@ -150,48 +150,11 @@
                             <div class="info-card card mb-3" style="border-left-color: #e74a3b;">
                                 <div class="card-body">
                                     <h6 class="text-muted">Ngày tạo</h6>
-                                    <h6 class="mb-0">{{ $chamCong->created_at->format('d/m/Y H:i') }}</h6>
+                                    <h6 class="mb-0">{{ optional($chamCong->thoi_gian_duyet ?? now())->format('d/m/Y H:i') }}</h6>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- <div class="card mb-4">
-                        <div class="card-header bg-light">
-                            <h5 class="mb-0">Thông tin lương</h5>
-                        </div>
-                        @php
-                            $luongCoBan = $chamCong->nhanVien->hopDong->muc_luong ?? 0;
-                            $luongTheoNgay = $luongCoBan / 26;
-                            $luongGioBinhThuong = $luongCoBan / (26 * 8);
-                            $luongTangCa = $chamCong->so_gio_tang_ca * ($luongGioBinhThuong * 1.5);
-                            $thucLanh = ($luongTheoNgay * $chamCong->so_ngay_cong) + $luongTangCa;
-                        @endphp -->
-
-                        <!-- <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <p class="mb-1">Lương cơ bản:</p>
-                                    <h5>{{ number_format($luongCoBan) }} đ</h5>
-                                </div>
-                                <div class="col-md-4">
-                                    <p class="mb-1">Lương theo ngày công ({{ $chamCong->so_ngay_cong }} ngày):</p>
-                                    <h5>{{ number_format($luongTheoNgay) }} đ</h5>
-                                </div>
-                                <div class="col-md-4">
-                                    <p class="mb-1">Lương tăng ca ({{ $chamCong->so_gio_tang_ca }} giờ):</p>
-                                    <h5>+ {{ number_format($luongTangCa) }} đ</h5>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="row mt-3">
-                                <div class="col-12">
-                                    <p class="mb-1 fw-bold">Tổng thực lĩnh:</p>
-                                    <h3 class="text-primary">{{ number_format($thucLanh) }} đ</h3>
-                                </div>
-                            </div>
-                        </div> -->
-                    <!-- </div> -->
                     
                     @if($chamCong->file_path)
                     <div class="mb-4">
@@ -217,11 +180,7 @@
                            class="btn btn-outline-primary">
                             <i class="fas {{ $fileIcon }} me-1"></i> Xem file
                         </a>
-                        <!-- <a href="{{ asset('storage/' . $chamCong->file_path) }}" 
-                           download 
-                           class="btn btn-outline-secondary ms-2">
-                            <i class="fas fa-download me-1"></i> Tải xuống
-                        </a> -->
+                    
                     </div>
                     @endif
                 

@@ -1,0 +1,13 @@
+/* Style cho checkbox */
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin: 0;
+    cursor: pointer;
+}
+th:first-child, 
+td:first-child {
+    text-align: center;
+    width: 50px;
+}

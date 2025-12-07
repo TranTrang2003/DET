@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('cham_cong_id')->constrained('cham_congs');
             $table->foreignId('nguoi_thuc_hien_id')->constrained('users');
-            $table->foreignId('nguoi_duyet_id')->constrained('users');
-            $table->foreignId('nguoi_gui_id')->constrained('users');
+            // $table->foreignId('nguoi_duyet_id')->constrained('users');
+            // $table->foreignId('nguoi_gui_id')->constrained('users');
             $table->foreignId('phong_ban_id')->constrained('phong_bans');
             $table->foreignId('nhan_vien_id')->constrained('nhan_viens');
             $table->string('hanh_dong'); // create, update, submit, approve, reject, lock, unlock

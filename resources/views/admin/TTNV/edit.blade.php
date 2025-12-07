@@ -222,30 +222,6 @@
                                     @enderror
                                 </div>
 
-                                <!-- Ảnh đại diện -->
-                                <div class="form-group">
-                                    <label for="anh_dai_dien">Ảnh đại diện</label>
-                                    <div class="custom-file">
-                                        <input type="file" class="custom-file-input @error('anh_dai_dien') is-invalid @enderror" 
-                                               id="anh_dai_dien" name="anh_dai_dien" onchange="previewImage(this)">
-                                        <label class="custom-file-label" for="anh_dai_dien">Chọn ảnh...</label>
-                                        @error('anh_dai_dien')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    @if($nhanVien->anh_dai_dien)
-                                        <div class="mt-2">
-                                            <img src="{{ asset('storage/' . $nhanVien->anh_dai_dien) }}" 
-                                                 alt="Ảnh đại diện" class="img-thumbnail img-preview">
-                                        </div>
-                                    @else
-                                        <div class="mt-2">
-                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($nhanVien->ho_ten) }}&size=200" 
-                                                 alt="Ảnh đại diện" class="img-thumbnail img-preview">
-                                        </div>
-                                    @endif
-                                </div>
-
                                 <!-- Ghi chú -->
                                 <div class="form-group">
                                     <label for="ghi_chu">Ghi chú</label>
@@ -278,28 +254,6 @@
 
 @push('scripts')
 <script>
-    // Hiển thị tên file khi chọn file ảnh
-    document.querySelector('.custom-file-input').addEventListener('change', function(e) {
-        var fileName = document.getElementById("anh_dai_dien").files[0]?.name || "Chọn ảnh...";
-        var nextSibling = e.target.nextElementSibling;
-        nextSibling.innerText = fileName;
-    });
-
-    // Xem trước ảnh khi chọn
-    function previewImage(input) {
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            
-            reader.onload = function(e) {
-                var preview = document.querySelector('.img-preview');
-                if (preview) {
-                    preview.src = e.target.result;
-                }
-            }
-            
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
 
     // Xử lý hiển thị lỗi khi có lỗi từ server
     @if($errors->any())

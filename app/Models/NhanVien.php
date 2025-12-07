@@ -8,6 +8,7 @@ use App\Models\PhongBan;
 use App\Models\ChucVu;
 use App\Models\NguoiDung;
 use App\Models\HopDong;
+use App\Models\Luong;
 use App\Models\ChamCong;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,7 @@ class NhanVien extends Model
 //        'vi_tri_ung_tuyen',
         'phong_ban_id',
         'ngay_bat_dau',
+        'ngay_nghi_viec',
         'kinh_nghiem',
         'cv_path',
         'ghi_chu',
@@ -40,7 +42,7 @@ class NhanVien extends Model
         'chuc_vu_id'
     ];
 
-    protected $dates = ['ngay_sinh', 'ngay_bat_dau'];
+    protected $dates = ['ngay_sinh', 'ngay_bat_dau', 'ngay_nghi_viec'];
     protected $casts = [
         'trang_thai' => 'string',
     ];

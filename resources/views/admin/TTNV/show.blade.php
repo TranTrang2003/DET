@@ -66,7 +66,8 @@
                         </div>
                         <div class="col-md-6">
                             <p><strong>CCCD:</strong> {{ $nhanVien->cccd ?? 'Chưa cập nhật' }}</p>
-                            <p><strong>Ngày bắt đầu:</strong> {{ $nhanVien->ngay_bat_dau ? \Carbon\Carbon::parse($nhanVien->ngay_bat_dau)->format('d/m/Y') : 'Chưa cập nhật' }}</p>                            <p><strong>Phòng ban:</strong> {{ $nhanVien->phongBan->ten_phong ?? 'Chưa phân công' }}</p>
+                            <p><strong>Ngày bắt đầu (theo HĐ):</strong> {{ isset($ngayBatDauHopDong) ? \Carbon\Carbon::parse($ngayBatDauHopDong)->format('d/m/Y') : 'Chưa cập nhật' }}</p>
+                            <p><strong>Phòng ban:</strong> {{ $nhanVien->phongBan->ten_phong ?? 'Chưa phân công' }}</p>
                             <p><strong>Chức vụ:</strong> {{ $nhanVien->chucVu->ten_chuc_vu ?? 'Chưa cập nhật' }}</p>
                             <p><strong>Kinh nghiệm:</strong> {{ $nhanVien->kinh_nghiem ?? 'Chưa cập nhật' }}</p>
                             <p><strong>Ghi chú:</strong> {{ $nhanVien->ghi_chu ?? 'Không có' }}</p>

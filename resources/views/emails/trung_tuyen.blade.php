@@ -17,7 +17,7 @@
     <div class="mail-container">
         <div class="header">
             <img src="{{ asset('images/kim.png') }}" alt="Logo Công ty" style="max-width: 200px;">
-            <h2>Thông báo trúng tuyển</h2>
+            <h2>Thông báo trúng tuyển của Công ty Cổ Phần Dệt</h2>
         </div>
 
         <div class="content">

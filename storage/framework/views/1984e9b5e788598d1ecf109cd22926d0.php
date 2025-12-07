@@ -4,95 +4,151 @@
 
 <?php $__env->startSection('content'); ?>
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">
-            <i class="fas fa-calendar-check me-2"></i> Chi tiết chấm công
-        </h1>
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Chi tiết chấm công</h1>
         <a href="<?php echo e(route('quanlyphongban.chamcong.index')); ?>" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-1"></i> Quay lại
         </a>
     </div>
 
-    <div class="card shadow mb-4">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <h5>Thông tin nhân viên</h5>
-                    <table class="table table-bordered">
-                        <tr>
-                            <th>Mã NV:</th>
-                            <td>NV<?php echo e(str_pad($chamCong->nhanVien->id, 4, '0', STR_PAD_LEFT)); ?></td>
-                        </tr>
-                        <tr>
-                            <th>Họ tên:</th>
-                            <td><?php echo e($chamCong->nhanVien->ho_ten); ?></td>
-                        </tr>
-                        <tr>
-                            <th>Chức vụ:</th>
-                            <td><?php echo e($chamCong->nhanVien->chucVu->ten_chuc_vu ?? 'Chưa xác định'); ?></td>
-                        </tr>
-                    </table>
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Thông tin nhân viên -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin nhân viên</h6>
                 </div>
-                <div class="col-md-6">
-                    <h5>Thông tin chấm công</h5>
-                    <table class="table table-bordered">
-                        <tr>
-                            <th>Tháng/Năm:</th>
-                            <td><?php echo e(\Carbon\Carbon::parse($chamCong->thang)->format('m/Y')); ?></td>
-                        </tr>
-                        <tr>
-                            <th>Số ngày công:</th>
-                            <td><?php echo e($chamCong->so_ngay_cong); ?></td>
-                        </tr>
-                        <tr>
-                            <th>Giờ tăng ca:</th>
-                            <td><?php echo e($chamCong->so_gio_tang_ca); ?> giờ</td>
-                        </tr>
-                        <tr>
-                            <th>Trạng thái:</th>
-                            <td>
-                                <?php switch($chamCong->trang_thai):
-                                    case ('cho_duyet'): ?>
-                                        <span class="badge bg-warning">Chờ duyệt</span>
-                                        <?php break; ?>
-                                    <?php case ('da_duyet'): ?>
-                                        <span class="badge bg-success">Đã duyệt</span>
-                                        <?php break; ?>
-                                    <?php case ('da_chot'): ?>
-                                        <span class="badge bg-secondary">Đã chốt</span>
-                                        <?php break; ?>
-                                    <?php default: ?>
-                                        <span class="badge bg-light text-dark">Nháp</span>
-                                <?php endswitch; ?>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <?php if($chamCong->file_path): ?>
-            <div class="mt-4">
-                <h5>File đính kèm</h5>
-                <?php
-                    $fileIcon = '';
-                    $fileExt = strtolower(pathinfo($chamCong->file_path, PATHINFO_EXTENSION));
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <img class="img-profile rounded-circle" 
+                             src="<?php echo e($chamCong->nhanVien->avatar_url ?? asset('img/undraw_profile.svg')); ?>"
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                        <h5 class="mt-3 mb-0"><?php echo e($chamCong->nhanVien->ho_ten ?? 'N/A'); ?></h5>
+                        <p class="text-muted mb-0"><?php echo e($chamCong->nhanVien->chucVu->ten_chuc_vu ?? 'N/A'); ?></p>
+                    </div>
                     
-                    if (in_array($fileExt, ['jpg', 'jpeg', 'png'])) {
-                        $fileIcon = 'fa-image';
-                    } elseif (in_array($fileExt, ['doc', 'docx'])) {
-                        $fileIcon = 'fa-file-word';
-                    } else {
-                        $fileIcon = 'fa-file';
-                    }
-                ?>
-                <a href="<?php echo e(asset('storage/' . $chamCong->file_path)); ?>" 
-                target="_blank" 
-                class="btn btn-info">
-                    <i class="fas <?php echo e($fileIcon); ?> me-1"></i> Xem file
-                </a>
+                    <div class="mb-3">
+                        <h6 class="text-muted">Mã nhân viên</h6>
+                        <p class="mb-0"><?php echo e($chamCong->nhanVien->ma_nhan_vien ?? 'N/A'); ?></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted">Phòng ban</h6>
+                        <p class="mb-0"><?php echo e($chamCong->phongBan->ten_phong ?? 'N/A'); ?></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted">Email</h6>
+                        <p class="mb-0"><?php echo e($chamCong->nhanVien->email ?? 'N/A'); ?></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted">Số điện thoại</h6>
+                        <p class="mb-0"><?php echo e($chamCong->nhanVien->sdt ?? 'N/A'); ?></p>
+                    </div>
+                </div>
             </div>
-            <?php endif; ?>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- Thông tin chấm công -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông tin chấm công</h6>
+                    <?php
+                        $statusClass = [
+                            'cho_duyet' => 'warning',
+                            'da_duyet' => 'success',
+                            'da_chot' => 'secondary'
+                         ][$chamCong->trang_thai] ?? 'secondary';
+                        
+                        $statusText = [
+                            'cho_duyet' => 'Chờ duyệt',
+                            'da_duyet' => 'Đã duyệt',
+                            'da_chot' => 'Đã chốt'
+                         ][$chamCong->trang_thai] ?? $chamCong->trang_thai;
+                    ?>
+                    <span class="badge bg-<?php echo e($statusClass); ?>"><?php echo e($statusText); ?></span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-card card mb-3">
+                                <div class="card-body">
+                                    <h6 class="text-muted">Tháng chấm công</h6>
+                                    <h4 class="mb-0">
+                                        <?php echo e(\Carbon\Carbon::parse($chamCong->thang)->format('m/Y')); ?>
+
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card card mb-3" style="border-left-color: #1cc88a;">
+                                <div class="card-body">
+                                    <h6 class="text-muted">Số ngày công</h6>
+                                    <h4 class="mb-0"><?php echo e($chamCong->so_ngay_cong); ?> ngày</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card card mb-3" style="border-left-color: #f6c23e;">
+                                <div class="card-body">
+                                    <h6 class="text-muted">Số giờ tăng ca</h6>
+                                    <h4 class="mb-0"><?php echo e($chamCong->so_gio_tang_ca); ?> giờ</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card card mb-3" style="border-left-color: #e74a3b;">
+                                <div class="card-body">
+                                    <h6 class="text-muted">Ngày tạo</h6>
+                                    <h6 class="mb-0"><?php echo e(optional($chamCong->thoi_gian_duyet ?? now())->format('d/m/Y H:i')); ?></h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <?php if($chamCong->file_path): ?>
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-3">File đính kèm</h6>
+                        <?php
+                            $fileIcon = '';
+                            $fileExt = strtolower(pathinfo($chamCong->file_path, PATHINFO_EXTENSION));
+                            
+                            if (in_array($fileExt, ['jpg', 'jpeg', 'png', 'gif'])) {
+                                $fileIcon = 'fa-image';
+                            } elseif (in_array($fileExt, ['doc', 'docx'])) {
+                                $fileIcon = 'fa-file-word';
+                            } elseif (in_array($fileExt, ['xls', 'xlsx'])) {
+                                $fileIcon = 'fa-file-excel';
+                            } elseif ($fileExt === 'pdf') {
+                                $fileIcon = 'fa-file-pdf';
+                            } else {
+                                $fileIcon = 'fa-file';
+                            }
+                        ?>
+                        <a href="<?php echo e(asset('storage/' . $chamCong->file_path)); ?>" 
+                           target="_blank" 
+                           class="btn btn-outline-primary">
+                            <i class="fas <?php echo e($fileIcon); ?> me-1"></i> Xem file
+                        </a>
+                    
+                    </div>
+                    <?php endif; ?>
+                
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+
 <?php $__env->stopSection(); ?>
+
+<?php $__env->startPush('scripts'); ?>
+<script>
+
+</script>
+<?php $__env->stopPush(); ?>
 <?php echo $__env->make('layouts.quanlyphongban', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\xampp\htdocs\DET\resources\views/quanlyphongban/chamcong/show.blade.php ENDPATH**/ ?>

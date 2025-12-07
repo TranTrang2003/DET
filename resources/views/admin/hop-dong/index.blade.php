@@ -145,7 +145,7 @@
                         <th>Loại HĐ</th>
                         <th>Ngày bắt đầu</th>
                         <th>Ngày kết thúc</th>
-                        <th>Mức lương</th>
+                        <th>Lương (VND)</th>
                         <th>Trạng thái</th>
                         <th>Thao tác</th>
                     </tr>
@@ -163,7 +163,7 @@
                         <td>{{ $hopDong->ten_loai_hop_dong }}</td>
                         <td>{{ \Carbon\Carbon::parse($hopDong->ngay_bat_dau)->format('d/m/Y') }}</td>
                         <td>{{ $hopDong->ngay_ket_thuc ? \Carbon\Carbon::parse($hopDong->ngay_ket_thuc)->format('d/m/Y') : 'Không xác định' }}</td>
-                        <td class="text-end">{{ number_format($hopDong->muc_luong) }} đ</td>
+                        <td class="text-end">{{ number_format($hopDong->muc_luong) }}</td>
                         <td>
                             @if($hopDong->trang_thai == 'dang_hieu_luc')
                                 <span class="badge bg-success">{{ $hopDong->ten_trang_thai }}</span>
@@ -202,13 +202,12 @@
                 </tbody>
             </table>
         </div>
-
+        
+        <!-- Phân trang -->
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <div class="text-muted">
-                Hiển thị {{ $hopDongs->firstItem() ?? 0 }} đến {{ $hopDongs->lastItem() ?? 0 }} trong số {{ $hopDongs->total() }} bản ghi
-            </div>
+            <small class="text-muted">Hiển thị {{ $hopDongs->firstItem() ?? 0 }}–{{ $hopDongs->lastItem() ?? 0 }} / {{ $hopDongs->total() }}</small>
             <div>
-                {{ $hopDongs->withQueryString()->links() }}
+                {{ $hopDongs->onEachSide(1)->withQueryString()->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </div>
@@ -222,73 +221,9 @@
 @endsection
 
 @push('styles')
-<style>
-    .badge {
-        font-size: 0.85em;
-        padding: 0.4em 0.6em;
-    }
-    .btn-group .btn {
-        margin: 0 2px;
-    }
-    .card.hover-shadow {
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .card.hover-shadow:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/hop-dong.css') }}">
 @endpush
 
 @push('scripts')
-<script>
-$(document).ready(function() {
-    // Xử lý xóa
-// Xử lý xóa
-$('.btn-delete').click(function(e) {
-    e.preventDefault();
-    var url = $(this).data('url');
-    
-    if (confirm('Bạn có chắc chắn muốn xóa hợp đồng này?')) {
-        var row = $(this).closest('tr');
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: {
-                _method: 'DELETE',
-                _token: '{{ csrf_token() }}'
-            },
-            success: function(response) {
-                if (response.success) {
-                    row.fadeOut(400, function() {
-                        $(this).remove();
-                        // Cập nhật lại số thứ tự
-                        $('tbody tr').each(function(index) {
-                            $(this).find('td:first').text(index + 1);
-                        });
-                    });
-                } else {
-                    alert('Có lỗi xảy ra khi xóa hợp đồng');
-                }
-            }
-        });
-    }
-});
-
-    // Xuất Excel
-    // $('#btn-export').click(function() {
-    //     var form = $('#filter-form');
-    //     form.attr('action', "{{ route('admin.hop-dong.export') }}");
-    //     form.append('<input type="hidden" name="_token" value="{{ csrf_token() }}">');
-    //     form.submit();
-    //     form.attr('action', "{{ route('admin.hop-dong.index') }}");
-    //     form.find('input[name="_token"]').remove();
-    // });
-
-    // // Tự động submit khi thay đổi bộ lọc
-    // $('#loai_hop_dong, #trang_thai').change(function() {
-    //     $('#filter-form').submit();
-    // });
-});
-</script>
+<script src="{{ asset('js/hop-dong-index.js') }}?v={{ time() }}"></script>
 @endpush

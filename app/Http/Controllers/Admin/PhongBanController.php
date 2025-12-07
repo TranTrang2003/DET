@@ -46,23 +46,6 @@ class PhongBanController extends Controller
 
     }
 
-    // public function update(Request $request, PhongBan $phongBan)
-    // {
-    //     $validated = $request->validate([
-    //         'ten_phong' => ['required', 'string', 'max:255', 
-    //                        Rule::unique('phong_bans')->ignore($phongBan->id)],
-    //         'mo_ta' => 'nullable|string',
-    //     ]);
-    
-    //     $phongBan->update($validated);
-    
-    //     if ($request->ajax() || $request->wantsJson()) {
-    //         return response()->json(['success' => true]);
-    //     }
-    
-    //     return redirect()->route('admin.phong-ban.index')
-    //                     ->with('success', 'Cập nhật phòng ban thành công!');
-    // }
     
     public function destroy(PhongBan $phongBan)
     {

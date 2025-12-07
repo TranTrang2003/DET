@@ -6,7 +6,9 @@
 <div class="d-flex justify-content-between mb-3">
     <h4 class="fw-bold mb-0">📋 Danh Sách Ứng Viên</h4>
     <div class="d-flex gap-2">
-        <button type="button" class="btn" id="btnChuyenThanhNV" style="background-color:rgba(85, 104, 2, 0.35); color: red;">
+        <button type="button" class="btn" id="btnChuyenThanhNV" style="background-color:rgba(85, 104, 2, 0.35); color: red;"
+            data-chuyen-url="<?php echo e(route('admin.ung-vien.chuyen-thanh-nhan-vien')); ?>"
+            data-csrf="<?php echo e(csrf_token()); ?>">
             <i class="fas fa-user-plus me-1"></i> Chuyển thành nhân viên
         </button>
         <a href="<?php echo e(route('admin.ung-vien.create')); ?>" class="btn btn-primary">
@@ -161,7 +163,7 @@
                     <th>Họ Tên</th>
                     <th>CCCD</th>
                     <th>Vị Trí Ứng Tuyển</th>
-                    <th>Kinh Nghiệm</th>
+                    <th>Thời gian ứng tuyển</th>
                     <th>Trạng Thái</th>
                     <th>Số Lần Ứng Tuyển</th>
                     <th>Thao Tác</th>
@@ -177,7 +179,10 @@
                         <td class="text-center"><?php echo e($ungVien->ho_ten ?? '-'); ?></td>
                         <td class="text-center"><?php echo e($ungVien->cccd ?? '-'); ?></td>
                         <td class="text-center"><?php echo e($ungVien->vi_tri_ung_tuyen ?? '-'); ?></td>
-                        <td class="text-center"><?php echo e($ungVien->kinh_nghiem ?? '-'); ?></td>
+                        <td class="text-center">
+                            <?php echo e($ungVien->created_at ? \Carbon\Carbon::parse($ungVien->created_at)->format('d/m/Y H:i:s') : '-'); ?>
+
+                        </td>
                         <td class="text-center">
                             <?php switch($ungVien->trang_thai):
                                 case ('dang_xu_ly'): ?> <span class="badge bg-info">Đang xử lý</span> <?php break; ?>
@@ -208,102 +213,19 @@
         </table>
     </div>
 </div>
+
+<!-- Phân trang -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <small>Hiển thị <?php echo e($ungViens->firstItem()); ?>–<?php echo e($ungViens->lastItem()); ?> / <?php echo e($ungViens->total()); ?></small>
+    <?php echo e($ungViens->onEachSide(1)->links('pagination::bootstrap-5')); ?>
+
+</div>
 <?php $__env->stopSection(); ?>
 <?php $__env->startPush('styles'); ?>
-<style>
-    /* Style cho checkbox */
-    input[type="checkbox"] {
-        width: 18px;
-        height: 18px;
-        vertical-align: middle;
-        margin: 0;
-        cursor: pointer;
-    }
-    th:first-child, 
-    td:first-child {
-        text-align: center;
-        width: 50px;
-    }
-</style>
+<link rel="stylesheet" href="<?php echo e(asset('css/ung-vien.css')); ?>">
 <?php $__env->stopPush(); ?>
 <?php $__env->startPush('scripts'); ?>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    // ✅ Chọn tất cả / bỏ chọn tất cả@
-    const checkAll = document.getElementById('checkAll');
-    const items = document.querySelectorAll('.checkItem');
-
-    checkAll.addEventListener('change', function() {
-        items.forEach(cb => cb.checked = this.checked);
-    });
-
-    // ✅ Nếu bỏ tick từng người → bỏ tick "chọn tất cả"
-    items.forEach(cb => {
-        cb.addEventListener('change', function() {
-            checkAll.checked = document.querySelectorAll('.checkItem:checked').length === items.length;
-        });
-    });
-
-    // ✅ Nút "Chuyển thành nhân viên"
-const btn = document.getElementById('btnChuyenThanhNV');
-btn.addEventListener('click', async function() {
-    const selected = Array.from(document.querySelectorAll('.checkItem:checked')).map(cb => cb.value);
-
-    if (selected.length === 0) {
-        alert('⚠️ Vui lòng chọn ít nhất một ứng viên!');
-        return;
-    }
-
-    if (confirm('Bạn có chắc chắn muốn chuyển các ứng viên này thành nhân viên?')) {
-        try {
-            // Hiển thị trạng thái loading
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
-
-            const response = await fetch("<?php echo e(route('admin.ung-vien.chuyen-thanh-nhan-vien')); ?>", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "<?php echo e(csrf_token()); ?>",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({ 
-                    ids: selected
-                })
-            });
-
-            // Kiểm tra nếu response không phải JSON
-            const contentType = response.headers.get("content-type");
-            if (!contentType || !contentType.includes("application/json")) {
-                const text = await response.text();
-                console.error('Unexpected response:', text);
-                throw new Error('Server returned non-JSON response');
-            }
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || 'Có lỗi xảy ra');
-            }
-
-            alert(data.message);
-            if (data.success) {
-                window.location.reload();
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Lỗi: ' + (error.message || 'Đã xảy ra lỗi khi xử lý yêu cầu'));
-        } finally {
-            // Khôi phục trạng thái nút
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-user-plus me-1"></i> Chuyển thành nhân viên';
-        }
-    }
-});
-});
-</script>
+<script src="<?php echo e(asset('js/ung-vien-index.js')); ?>?v=<?php echo e(time()); ?>"></script>
 <?php $__env->stopPush(); ?>
 
 <?php echo $__env->make('layouts.admin', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\xampp\htdocs\DET\resources\views/admin/ung-vien/index.blade.php ENDPATH**/ ?>

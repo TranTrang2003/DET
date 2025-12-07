@@ -113,7 +113,7 @@
         <div class="login-container">
             <h2 class="login-title">
                 <span class="company-name">CÔNG TY CỔ PHẦN DỆT</span><br>
-                <small class="text-muted">Trang đăng nhập dành cho nhân viên công ti</small>
+                <small class="text-muted">Trang đăng nhập </small>
             </h2>
             
             @if(session('error'))

@@ -177,66 +177,10 @@ unset($__errorArgs, $__bag); ?>
     </div>
 </div>
 
-<!-- Modal Chỉnh Sửa Phòng Ban -->
-<!-- <div class="modal fade" id="editModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="fas fa-edit"></i> Chỉnh Sửa Phòng Ban</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="editForm" method="POST">
-                <?php echo csrf_field(); ?>
-                <?php echo method_field('PUT'); ?>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="edit_ten_phong" class="form-label">Tên Phòng Ban <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="edit_ten_phong" name="ten_phong" required>
-                        <?php $__errorArgs = ['ten_phong'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                            <div class="text-danger"><?php echo e($message); ?></div>
-                        <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Cập Nhật</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div> -->
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('scripts'); ?>
 <script>
-// function editPhongBan(id, tenPhong) {
-//     console.log('Editing:', id, tenPhong);
-    
-//     const editForm = document.getElementById('editForm');
-//     const editTenPhong = document.getElementById('edit_ten_phong');
-    
-//     if (!editForm || !editTenPhong) {
-//         console.error('Không tìm thấy form hoặc input cần thiết');
-//         return;
-//     }
-    
-//     // Cập nhật action URL
-//     editForm.action = "<?php echo e(route('admin.phong-ban.update', '')); ?>/" + id;
-//     editTenPhong.value = tenPhong;
-    
-//     // Khởi tạo và hiển thị modal
-//     const editModal = new bootstrap.Modal(document.getElementById('editModal'));
-//     editModal.show();
-// }
-
-// Handle form submission with AJAX
 $(document).ready(function() {
     // Edit form submission
     $('#editForm').on('submit', function(e) {

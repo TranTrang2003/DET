@@ -12,25 +12,27 @@ use App\Notifications\ChamCongStatusChanged;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ChamCongExport;
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 
 class ChamCongController extends Controller
 {
     public function index(Request $request)
     {
-        // Xây dựng câu truy vấn thống kê
-        $statsQuery = ChamCong::query();
+        // Tháng được chọn (giữ value cho input và dùng để lọc)
+        $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
-        // Áp dụng bộ lọc tháng nếu có
-        if ($request->thang) {
-            $statsQuery->where('thang', $request->thang);
+        // Xây dựng câu truy vấn thống kê (lọc theo tháng nếu có)
+        $statsQuery = ChamCong::query();
+        if ($selectedMonth) {
+            $statsQuery->where('thang', $selectedMonth);
         }
 
         // Lấy thống kê cho kết quả đã lọc
         $thongKe = [
-            'tong_so' => (clone $statsQuery)->count(),
+            'tong_so'   => (clone $statsQuery)->count(),
             'cho_duyet' => (clone $statsQuery)->where('trang_thai', 'cho_duyet')->count(),
-            'da_duyet' => (clone $statsQuery)->where('trang_thai', 'da_duyet')->count(),
+            'da_duyet'  => (clone $statsQuery)->where('trang_thai', 'da_duyet')->count(),
         ];
 
         // Lấy danh sách phòng ban cho bộ lọc
@@ -38,20 +40,20 @@ class ChamCongController extends Controller
 
         // Xây dựng câu truy vấn chính
         $query = ChamCong::with([
-            'nhanVien' => function($q) {
+            'nhanVien' => function ($q) {
                 $q->select('id', 'ma_nhan_vien', 'ho_ten', 'phong_ban_id');
             },
-            'phongBan' => function($q) {
+            'phongBan' => function ($q) {
                 $q->select('id', 'ten_phong as ten_phong_ban');
             },
-            'hopDong' => function($q) {
+            'hopDong' => function ($q) {
                 $q->select('id', 'nhan_vien_id', 'muc_luong');
-            }
+            },
         ])->latest();
 
-        // Áp dụng bộ lọc tháng
-        if ($request->thang) {
-            $query->where('thang', $request->thang);
+        // Áp dụng bộ lọc tháng (dùng tham số 'month' từ form)
+        if ($selectedMonth) {
+            $query->where('thang', $selectedMonth);
         }
 
         // Lọc theo phòng ban nếu có
@@ -68,9 +70,10 @@ class ChamCongController extends Controller
         $chamCongs = $query->paginate(20)->withQueryString();
 
         return view('admin.cham-cong.index', compact(
-            'chamCongs', 
-            'phongBans', 
+            'chamCongs',
+            'phongBans',
             'thongKe',
+            'selectedMonth',
         ));
     }
 
@@ -89,6 +92,62 @@ class ChamCongController extends Controller
         return view('admin.cham-cong.show', compact('chamCong'));
     }
 
+    // Admin: duyệt một bản ghi (cho_duyet -> da_duyet)
+    public function approve(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'required|exists:cham_congs,id'
+        ]);
+        $chamCong = ChamCong::findOrFail($validated['id']);
+        if ($chamCong->trang_thai !== 'cho_duyet') {
+            return response()->json(['success' => false, 'message' => 'Chỉ duyệt được bản chờ duyệt'], 422);
+        }
+        $chamCong->update([
+            'trang_thai' => 'da_duyet',
+            'nguoi_duyet_id' => auth()->id(),
+            'thoi_gian_duyet' => now(),
+            'ly_do' => null,
+        ]);
+        return response()->json(['success' => true]);
+    }
+
+    // Admin: từ chối (cho_duyet -> bi_tu_choi)
+    public function reject(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'required|exists:cham_congs,id',
+            'ly_do' => 'nullable|string'
+        ]);
+        $chamCong = ChamCong::findOrFail($validated['id']);
+        if ($chamCong->trang_thai !== 'cho_duyet') {
+            return response()->json(['success' => false, 'message' => 'Chỉ từ chối được bản chờ duyệt'], 422);
+        }
+        $chamCong->update([
+            'trang_thai' => 'bi_tu_choi',
+            'nguoi_duyet_id' => auth()->id(),
+            'thoi_gian_duyet' => now(),
+            'ly_do' => $validated['ly_do'] ?? null,
+        ]);
+        return response()->json(['success' => true]);
+    }
+
+    // Admin: mở khóa bản đã duyệt (da_duyet -> nhap)
+    public function unlock(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'required|exists:cham_congs,id',
+            'ly_do' => 'nullable|string'
+        ]);
+        $chamCong = ChamCong::findOrFail($validated['id']);
+        if ($chamCong->trang_thai !== 'da_duyet') {
+            return response()->json(['success' => false, 'message' => 'Chỉ mở khóa được bản đã duyệt'], 422);
+        }
+        $chamCong->update([
+            'trang_thai' => 'nhap',
+            'ly_do' => $validated['ly_do'] ?? null,
+        ]);
+        return response()->json(['success' => true]);
+    }
 
 
     public function duyetNhieu(Request $request)

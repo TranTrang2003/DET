@@ -152,7 +152,8 @@ class UngVienController extends Controller
             'ghi_chu'           => 'nullable|string',
             'cv'                => 'nullable|file|mimes:pdf,doc,docx|max:5120',
         ]);
-            // Gửi thông báo
+        
+        // Gửi thông báo
          event(new NewApplicant($ungVien));
        
         // Upload CV nếu có
