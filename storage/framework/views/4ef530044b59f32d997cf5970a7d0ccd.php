@@ -20,7 +20,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title">Cựu nhân viên</h6>
+                            <h6 class="card-title">Đã Nghỉ Việc</h6>
                             <h2 class="mb-0"><?php echo e($nghiViec); ?></h2>
                         </div>
                         <div class="align-self-center">

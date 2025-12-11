@@ -1,56 +1,127 @@
-@startuml
-actor Admin
-actor UngVien
+@extends('layouts.admin')
 
-participant "Frontend\n\\resources\\views\\admin\\ung-vien\\index.blade.php" as FE
-participant "Backend\nDET\\app\\Http\\Controllers\\Admin\\UngVienController.php" as BE
-database "Database\n(det: bảng ung_viens)" as DB
+@section('title', 'Cựu Nhân Viên')
+@section('page_title', 'Cựu Nhân Viên')
 
-' Ứng viên nộp hồ sơ
-UngVien -> FE : Nộp hồ sơ trực tuyến
-FE -> BE : Gửi hồ sơ mới
-BE -> DB : Lưu hồ sơ ứng viên
-DB --> BE : Xác nhận
-BE -> FE : Thông báo đã lưu
-FE -> UngVien : Hiển thị kết quả
+@section('content')
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-user-times"></i> Cựu Nhân Viên
+        </h1>
+        <div></div>
+    </div>
 
-' Admin xem danh sách
-Admin -> FE : Quản lý ứng viên
-FE -> BE : Lấy danh sách
-BE -> DB : Truy vấn dữ liệu
-DB --> BE : Trả dữ liệu
-BE -> FE : Hiển thị danh sách
-FE -> Admin : Hiển thị danh sách ứng viên
+    <!-- Statistics Cards (only resigned) -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Đã Nghỉ Việc</h6>
+                            <h2 class="mb-0">{{ $nghiViec }}</h2>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-user-times fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-' Xem chi tiết
-Admin -> FE : Chọn ứng viên
-FE -> BE : Yêu cầu chi tiết
-BE -> DB : Lấy hồ sơ
-DB --> BE : Trả dữ liệu
-BE -> FE : Hiển thị chi tiết
-FE -> Admin : Hiển thị chi tiết
+    <!-- Bộ lọc và Tìm kiếm (không có trạng thái) -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Bộ Lọc & Tìm Kiếm</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ route('admin.cuu-nhan-vien.index') }}">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label for="search" class="form-label">Tìm kiếm</label>
+                        <input type="text" class="form-control" id="search" name="search"
+                               placeholder="Mã nhân viên hoặc Họ tên" value="{{ request('search') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="phong_ban_id" class="form-label">Phòng ban</label>
+                        <select class="form-select" id="phong_ban_id" name="phong_ban_id">
+                            <option value="">Tất cả</option>
+                            @foreach(($phongBans ?? []) as $phongBan)
+                                <option value="{{ $phongBan->id }}" {{ request('phong_ban_id') == $phongBan->id ? 'selected' : '' }}>
+                                    {{ $phongBan->ten_phong ?? $phongBan->ten_phong_ban ?? ('PB#'.$phongBan->id) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Tìm kiếm
+                        </button>
+                        <a href="{{ route('admin.cuu-nhan-vien.index') }}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
-' Cập nhật trạng thái
-Admin -> FE : Cập nhật trạng thái
-FE -> BE : Gửi trạng thái mới
-BE -> DB : Cập nhật trạng thái
-
-' Nếu trạng thái = Hẹn phỏng vấn
-BE -> BE : -----> Check: Trạng thái = "Hẹn phỏng vấn"
-Admin -> FE : Nhập ngày giờ phỏng vấn
-FE -> BE : Gửi lịch phỏng vấn
-BE -> UngVien : Gửi email hẹn phỏng vấn
-
-' Nếu trạng thái = Trúng tuyển
-BE -> BE : -----> Check: Trạng thái = "Trúng tuyển"
-Admin -> FE : Chọn phòng ban
-FE -> BE : Gửi yêu cầu gửi email trúng tuyển
-BE -> UngVien : Gửi email trúng tuyển
-
-' Chuyển sang nhân viên
-FE -> BE : Tạo hồ sơ nhân viên
-BE -> DB : Tạo mới nhân viên
-DB --> BE : Xác nhận
-BE -> FE : Thông báo thành công
-FE -> Admin : Hiển thị kết quả
-@enduml
+    <!-- Danh sách cựu nhân viên -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Danh Sách Cựu Nhân Viên</h5>
+        </div>
+        <div class="card-body">
+            @if(($nhanViens->count() ?? 0) > 0)
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã Nhân Viên</th>
+                                <th>Họ và Tên</th>
+                                <th>CCCD</th>
+                                <th>Chức vụ</th>
+                                <th>Phòng Ban</th>
+                                <th>Ngày nghỉ việc</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($nhanViens as $nhanVien)
+                                <tr>
+                                    <td>{{ ($nhanViens->currentPage() - 1) * $nhanViens->perPage() + $loop->iteration }}</td>
+                                    <td><span class="badge bg-info">{{ $nhanVien->ma_nhan_vien }}</span></td>
+                                    <td>{{ $nhanVien->ho_ten }}</td>
+                                    <td>{{ $nhanVien->cccd ?: 'Chưa cập nhật' }}</td>
+                                    <td>{{ $nhanVien->chucVu->ten_chuc_vu ?? 'Chưa cập nhật' }}</td>
+                                    <td>{{ $nhanVien->phongBan->ten_phong ?? $nhanVien->phongBan->ten_phong_ban ?? 'Chưa phân công' }}</td>
+                                    <td>{{ $nhanVien->ngay_nghi_viec ? \Carbon\Carbon::parse($nhanVien->ngay_nghi_viec)->format('d/m/Y') : '-' }}</td>
+                                    <td>
+                                        <a href="{{ route('admin.cuu-nhan-vien.show', $nhanVien->id) }}" class="btn btn-sm btn-info" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <small>Hiển thị {{ $nhanViens->firstItem() }}–{{ $nhanViens->lastItem() }} / {{ $nhanViens->total() }}</small>
+                    {{ $nhanViens->onEachSide(1)->links('pagination::bootstrap-5') }}
+                </div>
+            @else
+                <div class="text-center py-5">
+                    <i class="fas fa-user-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không có cựu nhân viên nào</h5>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+@endsection
